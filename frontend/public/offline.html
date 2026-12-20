@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="so">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#059669" />
+    <title>DeynBook — Offline</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        padding: 24px;
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      }
+      .badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: #059669;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 22px;
+        margin-bottom: 14px;
+      }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p { font-size: 14px; color: #64748b; line-height: 1.5; margin: 0 0 20px; }
+      button {
+        background: #059669;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #047857; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">D</div>
+      <h1>Internet-ka waa maqan yahay</h1>
+      <p>
+        DeynBook wuxuu u baahan yahay xiriir internet si loo xaqiijiyo xogta maaliyadeed ee deymaha iyo lacag-bixinta.
+        Fadlan hubi internet-kaaga kadibna dib u tijaabi.
+      </p>
+      <button onclick="window.location.reload()">Dib u tijaabi (Retry)</button>
+    </div>
+  </body>
+</html>

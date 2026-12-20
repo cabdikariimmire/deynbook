@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Download,
   Globe,
   Home,
   LayoutDashboard,
@@ -48,6 +49,7 @@ import {
 import { useDispatch } from 'react-redux';
 import { useTheme } from '@/hooks/useTheme';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { formatMoney } from '@/utils/money';
 
 interface NavGroup {
@@ -120,6 +122,7 @@ export function AppLayout() {
   const dispatch = useDispatch();
   const { theme, toggleTheme } = useTheme();
   const isOnline = useOnlineStatus();
+  const { canInstall, promptInstall } = usePwaInstall();
 
   const { data: meRes } = useGetMeQuery();
   const isSuperadmin = meRes?.data.user?.role === 'SUPERADMIN';
@@ -466,6 +469,19 @@ export function AppLayout() {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* Install PWA App Button (when browser supports install prompt) */}
+            {canInstall && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => promptInstall()}
+                className="hidden md:inline-flex h-8 px-2.5 text-xs border-primary/30 text-primary hover:bg-primary/10"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Install App
+              </Button>
             )}
 
             {/* Notification Bell */}
