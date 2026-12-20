@@ -1,0 +1,404 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  Archive,
+  Download,
+  Edit,
+  Eye,
+  Plus,
+  RotateCcw,
+  Search,
+  Users,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, PaginationBar, StatusBadge } from '@/components/shared/StatusBadge';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { CustomerFormDialog } from '@/components/forms/CustomerFormDialog';
+import {
+  useArchiveCustomerMutation,
+  useGetCustomersQuery,
+  useGetMeQuery,
+  useRestoreCustomerMutation,
+} from '@/services/api';
+import { formatMoney } from '@/utils/money';
+import type { CustomerItem } from '@/types';
+
+export function CustomersPage() {
+  const { t } = useTranslation();
+  const { data: meRes } = useGetMeQuery();
+  const user = meRes?.data.user;
+  const currency = meRes?.data.business?.currency ?? 'USD';
+  const minorDigits = meRes?.data.business?.minorUnitDigits ?? 2;
+
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
+  const [debtFilter, setDebtFilter] = useState<'ALL' | 'HAS_BALANCE' | 'OVERDUE' | 'SETTLED'>('ALL');
+  const [sortBy, setSortBy] = useState('outstandingBalanceMinor');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<CustomerItem | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{
+    customer: CustomerItem;
+    action: 'archive' | 'restore';
+  } | null>(null);
+
+  const { data: res, isLoading } = useGetCustomersQuery({
+    page,
+    limit: 15,
+    search: search.trim() || undefined,
+    status: statusFilter,
+    debtStatus: debtFilter,
+    sortBy,
+    sortDir,
+  });
+
+  const [archiveCustomer, { isLoading: archiving }] = useArchiveCustomerMutation();
+  const [restoreCustomer, { isLoading: restoring }] = useRestoreCustomerMutation();
+
+  const customers = res?.data ?? [];
+  const meta = res?.meta;
+  const canManageStatus = user?.role === 'OWNER' || user?.role === 'MANAGER';
+
+  const handleConfirmStatus = async () => {
+    if (!confirmTarget) return;
+    try {
+      if (confirmTarget.action === 'archive') {
+        await archiveCustomer(confirmTarget.customer.id).unwrap();
+        toast.success(`${confirmTarget.customer.fullName} archived.`);
+      } else {
+        await restoreCustomer(confirmTarget.customer.id).unwrap();
+        toast.success(`${confirmTarget.customer.fullName} restored.`);
+      }
+      setConfirmTarget(null);
+    } catch (err: any) {
+      toast.error(err?.data?.error?.message || 'Action failed.');
+    }
+  };
+
+  const totalBalanceOnPage = customers.reduce((s, c) => s + c.outstandingBalanceMinor, 0);
+  const overdueOnPage = customers.filter((c) => c.hasOverdue).length;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title={t('nav.customers')}
+        subtitle="Manage customer credit profiles, balances, and archive status."
+        actions={
+          <>
+            {canManageStatus && (
+              <Button variant="outline" size="sm" asChild>
+                <a href="/api/v1/customers/export.xlsx" target="_blank" rel="noreferrer">
+                  <Download className="h-4 w-4" />
+                  {t('actions.exportExcel')}
+                </a>
+              </Button>
+            )}
+            <Button
+              size="sm"
+              onClick={() => {
+                setEditingCustomer(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              {t('actions.addCustomer')}
+            </Button>
+          </>
+        }
+      />
+
+      {/* Mini Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Card className="p-4 border-t-[3px] border-t-primary">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('nav.customers')}
+          </p>
+          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-foreground">
+            {meta?.total ?? customers.length}
+          </p>
+        </Card>
+        <Card className="p-4 border-t-[3px] border-t-amber-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('dashboard.outstandingBalance')}
+          </p>
+          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-foreground">
+            {formatMoney(totalBalanceOnPage, currency, minorDigits)}
+          </p>
+        </Card>
+        <Card className="p-4 border-t-[3px] border-t-red-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('nav.overdue')}
+          </p>
+          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-destructive">
+            {overdueOnPage}
+          </p>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card className="p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder={t('actions.searchCustomers')}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'ACTIVE' | 'ARCHIVED');
+              setPage(1);
+            }}
+            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            <option value="ACTIVE">Active Customers</option>
+            <option value="ARCHIVED">Archived Customers</option>
+          </select>
+
+          <select
+            value={debtFilter}
+            onChange={(e) => {
+              setDebtFilter(e.target.value as any);
+              setPage(1);
+            }}
+            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            <option value="ALL">All Debt Statuses</option>
+            <option value="HAS_BALANCE">Has Outstanding Balance</option>
+            <option value="OVERDUE">Has Overdue Debt</option>
+            <option value="SETTLED">Settled ($0 Balance)</option>
+          </select>
+
+          <select
+            value={`${sortBy}:${sortDir}`}
+            onChange={(e) => {
+              const [f, d] = e.target.value.split(':');
+              setSortBy(f);
+              setSortDir(d as 'asc' | 'desc');
+              setPage(1);
+            }}
+            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            <option value="outstandingBalanceMinor:desc">Highest Balance First</option>
+            <option value="outstandingBalanceMinor:asc">Lowest Balance First</option>
+            <option value="fullName:asc">Name (A-Z)</option>
+            <option value="createdAt:desc">Newest Added</option>
+          </select>
+        </div>
+      </Card>
+
+      {/* Desktop Table & Mobile Cards */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-16 rounded-xl" />
+          ))}
+        </div>
+      ) : customers.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No customers found"
+          description="Add your first customer or adjust your search and filter criteria."
+          action={
+            <Button
+              size="sm"
+              onClick={() => {
+                setEditingCustomer(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              {t('actions.addCustomer')}
+            </Button>
+          }
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-secondary/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Phone</th>
+                  <th className="px-4 py-3 text-right">Total Debt</th>
+                  <th className="px-4 py-3 text-right">Total Paid</th>
+                  <th className="px-4 py-3 text-right">Outstanding</th>
+                  <th className="px-4 py-3">Last Transaction</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {customers.map((c) => (
+                  <tr key={c.id} className="hover:bg-accent/40 transition-colors">
+                    <td className="px-4 py-3">
+                      <Link
+                        to={`/customers/${c.id}`}
+                        className="font-semibold text-foreground hover:text-primary"
+                      >
+                        {c.fullName}
+                      </Link>
+                      <p className="text-xs font-mono text-muted-foreground">{c.customerCode}</p>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{c.phone}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {formatMoney(c.totalDebtMinor, currency, minorDigits)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {formatMoney(c.totalPaidMinor, currency, minorDigits)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums font-bold text-foreground">
+                      {formatMoney(c.outstandingBalanceMinor, currency, minorDigits)}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {c.lastTransactionAt ? new Date(c.lastTransactionAt).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        <StatusBadge status={c.status} />
+                        {c.hasOverdue && <StatusBadge status="OVERDUE" />}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <Button variant="ghost" size="icon" asChild title="View profile">
+                          <Link to={`/customers/${c.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Edit customer"
+                          onClick={() => {
+                            setEditingCustomer(c);
+                            setFormOpen(true);
+                          }}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        {canManageStatus &&
+                          (c.status === 'ACTIVE' ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Archive customer"
+                              onClick={() => setConfirmTarget({ customer: c, action: 'archive' })}
+                            >
+                              <Archive className="h-4 w-4 text-amber-600" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Restore customer"
+                              onClick={() => setConfirmTarget({ customer: c, action: 'restore' })}
+                            >
+                              <RotateCcw className="h-4 w-4 text-primary" />
+                            </Button>
+                          ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card List */}
+          <div className="md:hidden divide-y divide-border">
+            {customers.map((c) => (
+              <div key={c.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <Link to={`/customers/${c.id}`} className="font-semibold text-foreground">
+                      {c.fullName}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                      {c.customerCode} • {c.phone}
+                    </p>
+                  </div>
+                  <div className="flex gap-1">
+                    <StatusBadge status={c.status} />
+                    {c.hasOverdue && <StatusBadge status="OVERDUE" />}
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/50 p-2.5 text-xs">
+                  <div>
+                    <span className="text-muted-foreground block">Debt</span>
+                    <span className="tabular-nums font-medium">
+                      {formatMoney(c.totalDebtMinor, currency, minorDigits)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block">Paid</span>
+                    <span className="tabular-nums font-medium text-emerald-600">
+                      {formatMoney(c.totalPaidMinor, currency, minorDigits)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block">Balance</span>
+                    <span className="tabular-nums font-bold">
+                      {formatMoney(c.outstandingBalanceMinor, currency, minorDigits)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to={`/customers/${c.id}`}>Open Profile</Link>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {meta && (
+            <PaginationBar
+              page={meta.page}
+              totalPages={meta.totalPages}
+              total={meta.total}
+              onPageChange={setPage}
+            />
+          )}
+        </Card>
+      )}
+
+      <CustomerFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        customer={editingCustomer}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        onOpenChange={(v) => !v && setConfirmTarget(null)}
+        title={confirmTarget?.action === 'archive' ? 'Archive Customer?' : 'Restore Customer?'}
+        description={
+          confirmTarget?.action === 'archive'
+            ? `Archiving ${confirmTarget?.customer.fullName} preserves all financial records while hiding them from active lists.`
+            : `Restore ${confirmTarget?.customer.fullName} back to active customers.`
+        }
+        confirmLabel={confirmTarget?.action === 'archive' ? 'Archive' : 'Restore'}
+        loading={archiving || restoring}
+        onConfirm={handleConfirmStatus}
+      />
+    </div>
+  );
+}

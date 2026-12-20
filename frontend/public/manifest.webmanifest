@@ -1,0 +1,17 @@
+{
+  "name": "DeynBook — Debt Management System",
+  "short_name": "DeynBook",
+  "description": "Manage customer debts, track payments, monitor overdue balances, and generate financial reports.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

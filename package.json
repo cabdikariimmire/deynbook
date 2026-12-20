@@ -1,0 +1,26 @@
+{
+  "name": "deynbook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeynBook — Production-oriented MERN Debt Management System for small businesses and individuals",
+  "scripts": {
+    "mongo:rs": "npm.cmd --prefix backend run mongo:rs",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"emerald,blue\" \"npm.cmd --prefix backend run dev\" \"npm.cmd --prefix frontend run dev\"",
+    "dev:full": "npm.cmd run mongo:rs && npm.cmd run dev",
+    "build": "npm.cmd --prefix backend run build && npm.cmd --prefix frontend run build",
+    "typecheck": "npm.cmd --prefix backend run typecheck && npm.cmd --prefix frontend run typecheck",
+    "lint": "eslint backend/src frontend/src",
+    "test": "npm.cmd --prefix backend run test",
+    "test:e2e": "playwright test",
+    "seed": "npm.cmd --prefix backend run seed",
+    "install:all": "npm.cmd install && npm.cmd --prefix backend install && npm.cmd --prefix frontend install"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@playwright/test": "^1.50.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
+    "typescript-eslint": "^8.20.0"
+  }
+}
