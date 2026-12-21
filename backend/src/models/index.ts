@@ -13,3 +13,4 @@ export * from './Notification.js';
 export * from './ActivityLog.js';
 export * from './OtpVerification.js';
 export * from './Product.js';
+export * from './StoredGood.js';

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
+  Archive,
   BarChart3,
   Bell,
   BookOpen,
@@ -84,6 +85,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/debts', labelKey: 'nav.debts', icon: BookOpen, moduleKey: 'debts' },
       { to: '/payments', labelKey: 'nav.payments', icon: CreditCard, moduleKey: 'payments' },
       { to: '/products', labelKey: 'nav.products', icon: Package },
+      { to: '/stored-goods', labelKey: 'nav.storedGoods', icon: Archive },
     ],
   },
   {
@@ -101,6 +103,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/debts': 'nav.debts',
   '/payments': 'nav.payments',
   '/products': 'nav.products',
+  '/stored-goods': 'nav.storedGoods',
   '/calendar': 'nav.calendar',
   '/transactions': 'nav.transactions',
   '/overdue': 'nav.overdue',
@@ -641,62 +644,81 @@ export function AppLayout() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-card/95 backdrop-blur-md border-t border-border px-1 flex items-center justify-around no-print"
+        className={cn(
+          'lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-card/95 backdrop-blur-md border-t border-border px-1 no-print',
+          isSuperadmin ? 'flex items-center justify-around' : 'grid grid-cols-6 items-center'
+        )}
       >
         <NavLink
           to={isSuperadmin ? '/superadmin' : '/'}
           end
           className={({ isActive }) =>
             cn(
-              'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
+              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
               isActive ? 'text-primary' : 'text-muted-foreground'
             )
           }
         >
-          <Home className="h-5 w-5" />
-          <span>{t('nav.home')}</span>
+          <Home className="h-[19px] w-[19px]" />
+          <span className="truncate max-w-full">{isSuperadmin ? t('nav.home') : 'Hore'}</span>
         </NavLink>
         <NavLink
           to={isSuperadmin ? '/superadmin/whatsapp' : '/customers'}
           className={({ isActive }) =>
             cn(
-              'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
+              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
               isActive ? 'text-primary' : 'text-muted-foreground'
             )
           }
         >
-          {isSuperadmin ? <QrCode className="h-5 w-5" /> : <Users className="h-5 w-5" />}
-          <span>{isSuperadmin ? 'WhatsApp' : t('nav.customers')}</span>
+          {isSuperadmin ? <QrCode className="h-[19px] w-[19px]" /> : <Users className="h-[19px] w-[19px]" />}
+          <span className="truncate max-w-full">{isSuperadmin ? 'WhatsApp' : 'Macaamiil'}</span>
         </NavLink>
         {!isSuperadmin && (
-          <button
-            type="button"
-            onClick={() => setQuickAddMenuOpen((v) => !v)}
-            aria-label={t('nav.add')}
-            className="-mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+          <NavLink
+            to="/stored-goods"
+            className={({ isActive }) =>
+              cn(
+                'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+                isActive ? 'text-primary' : 'text-muted-foreground'
+              )
+            }
           >
-            <Plus className="h-6 w-6" />
-          </button>
+            <Archive className="h-[19px] w-[19px]" />
+            <span className="truncate max-w-full">{t('nav.storedGoods')}</span>
+          </NavLink>
+        )}
+        {!isSuperadmin && (
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setQuickAddMenuOpen((v) => !v)}
+              aria-label={t('nav.add')}
+              className="-mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+          </div>
         )}
         <NavLink
           to={isSuperadmin ? '/superadmin/users' : '/products'}
           className={({ isActive }) =>
             cn(
-              'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
+              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
               isActive ? 'text-primary' : 'text-muted-foreground'
             )
           }
         >
-          {isSuperadmin ? <Users className="h-5 w-5" /> : <Package className="h-5 w-5" />}
-          <span>{isSuperadmin ? 'Users' : t('nav.products')}</span>
+          {isSuperadmin ? <Users className="h-[19px] w-[19px]" /> : <Package className="h-[19px] w-[19px]" />}
+          <span className="truncate max-w-full">{isSuperadmin ? 'Users' : t('nav.products')}</span>
         </NavLink>
         {isSuperadmin ? (
           <button
             type="button"
             onClick={() => setMobileMoreOpen(true)}
-            className="flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium text-muted-foreground"
+            className="flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-muted-foreground"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-[19px] w-[19px]" />
             <span>{t('nav.more')}</span>
           </button>
         ) : (
@@ -704,13 +726,13 @@ export function AppLayout() {
             to="/reports"
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
+                'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
                 isActive ? 'text-primary' : 'text-muted-foreground'
               )
             }
           >
-            <BarChart3 className="h-5 w-5" />
-            <span>{t('nav.reports')}</span>
+            <BarChart3 className="h-[19px] w-[19px]" />
+            <span className="truncate max-w-full">Warbixin</span>
           </NavLink>
         )}
       </nav>

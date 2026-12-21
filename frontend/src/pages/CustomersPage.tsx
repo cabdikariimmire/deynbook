@@ -115,41 +115,41 @@ export function CustomersPage() {
         }
       />
 
-      {/* Mini Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Card className="p-4 border-t-[3px] border-t-primary">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      {/* Mini Summary Strip — 3 cards in 1 row on mobile & desktop */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-primary">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
             {t('nav.customers')}
           </p>
-          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-foreground">
+          <p className="mt-1 font-heading text-base sm:text-xl font-bold tabular-nums text-foreground">
             {meta?.total ?? customers.length}
           </p>
         </Card>
-        <Card className="p-4 border-t-[3px] border-t-amber-500">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-amber-500">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
             {t('dashboard.outstandingBalance')}
           </p>
-          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-foreground">
+          <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums text-foreground truncate">
             {formatMoney(totalBalanceOnPage, currency, minorDigits)}
           </p>
         </Card>
-        <Card className="p-4 border-t-[3px] border-t-red-500">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-red-500">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
             {t('nav.overdue')}
           </p>
-          <p className="mt-1 font-heading text-xl font-bold tabular-nums text-destructive">
+          <p className="mt-1 font-heading text-base sm:text-xl font-bold tabular-nums text-destructive">
             {overdueOnPage}
           </p>
         </Card>
       </div>
 
       {/* Filters */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
+      <Card className="p-3 sm:p-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <div className="relative col-span-2 lg:col-span-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              className="pl-9"
+              className="pl-9 h-9 sm:h-10 text-sm"
               placeholder={t('actions.searchCustomers')}
               value={search}
               onChange={(e) => {
@@ -165,10 +165,10 @@ export function CustomersPage() {
               setStatusFilter(e.target.value as 'ACTIVE' | 'ARCHIVED');
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
-            <option value="ACTIVE">Active Customers</option>
-            <option value="ARCHIVED">Archived Customers</option>
+            <option value="ACTIVE">Active</option>
+            <option value="ARCHIVED">Archived</option>
           </select>
 
           <select
@@ -177,12 +177,12 @@ export function CustomersPage() {
               setDebtFilter(e.target.value as any);
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
-            <option value="ALL">All Debt Statuses</option>
-            <option value="HAS_BALANCE">Has Outstanding Balance</option>
-            <option value="OVERDUE">Has Overdue Debt</option>
-            <option value="SETTLED">Settled ($0 Balance)</option>
+            <option value="ALL">All Statuses</option>
+            <option value="HAS_BALANCE">Has Balance</option>
+            <option value="OVERDUE">Overdue</option>
+            <option value="SETTLED">Settled ($0)</option>
           </select>
 
           <select
@@ -193,7 +193,7 @@ export function CustomersPage() {
               setSortDir(d as 'asc' | 'desc');
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="col-span-2 lg:col-span-1 h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
             <option value="outstandingBalanceMinor:desc">Highest Balance First</option>
             <option value="outstandingBalanceMinor:asc">Lowest Balance First</option>
@@ -324,49 +324,110 @@ export function CustomersPage() {
 
           {/* Mobile Card List */}
           <div className="md:hidden divide-y divide-border">
-            {customers.map((c) => (
-              <div key={c.id} className="p-4 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <Link to={`/customers/${c.id}`} className="font-semibold text-foreground">
-                      {c.fullName}
+            {customers.map((c) => {
+              const initials = c.fullName
+                .split(' ')
+                .map((p) => p[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+              return (
+                <div key={c.id} className="p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <Link
+                      to={`/customers/${c.id}`}
+                      className="flex items-center gap-2.5 min-w-0 flex-1"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">{c.fullName}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{c.phone}</p>
+                      </div>
                     </Link>
-                    <p className="text-xs text-muted-foreground">
-                      {c.customerCode} • {c.phone}
-                    </p>
+                    <div className="text-right shrink-0">
+                      <p className="text-sm font-bold tabular-nums text-foreground">
+                        {formatMoney(c.outstandingBalanceMinor, currency, minorDigits)}
+                      </p>
+                      <div className="flex justify-end gap-1 mt-0.5">
+                        {c.hasOverdue ? (
+                          <StatusBadge status="OVERDUE" />
+                        ) : c.status === 'ARCHIVED' ? (
+                          <StatusBadge status="ARCHIVED" />
+                        ) : (
+                          <span className="text-[10px] text-muted-foreground">Haraa</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex gap-1">
-                    <StatusBadge status={c.status} />
-                    {c.hasOverdue && <StatusBadge status="OVERDUE" />}
+
+                  <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-secondary/50 px-2.5 py-2 text-[11px]">
+                    <div>
+                      <span className="text-muted-foreground block">Deyn</span>
+                      <span className="tabular-nums font-semibold text-foreground">
+                        {formatMoney(c.totalDebtMinor, currency, minorDigits)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">Bixiyay</span>
+                      <span className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                        {formatMoney(c.totalPaidMinor, currency, minorDigits)}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-muted-foreground block">Code</span>
+                      <span className="font-mono text-muted-foreground">{c.customerCode}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 text-xs text-muted-foreground"
+                        onClick={() => {
+                          setEditingCustomer(c);
+                          setFormOpen(true);
+                        }}
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Edit
+                      </Button>
+                      {canManageStatus &&
+                        (c.status === 'ACTIVE' ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2 text-xs text-amber-600"
+                            onClick={() => setConfirmTarget({ customer: c, action: 'archive' })}
+                          >
+                            <Archive className="h-3.5 w-3.5" />
+                            Archive
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2 text-xs text-primary"
+                            onClick={() => setConfirmTarget({ customer: c, action: 'restore' })}
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Restore
+                          </Button>
+                        ))}
+                    </div>
+                    <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                      <Link to={`/customers/${c.id}`}>
+                        <Eye className="h-3.5 w-3.5" />
+                        Profile
+                      </Link>
+                    </Button>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/50 p-2.5 text-xs">
-                  <div>
-                    <span className="text-muted-foreground block">Debt</span>
-                    <span className="tabular-nums font-medium">
-                      {formatMoney(c.totalDebtMinor, currency, minorDigits)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Paid</span>
-                    <span className="tabular-nums font-medium text-emerald-600">
-                      {formatMoney(c.totalPaidMinor, currency, minorDigits)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Balance</span>
-                    <span className="tabular-nums font-bold">
-                      {formatMoney(c.outstandingBalanceMinor, currency, minorDigits)}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link to={`/customers/${c.id}`}>Open Profile</Link>
-                  </Button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {meta && (

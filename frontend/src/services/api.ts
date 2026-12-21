@@ -94,6 +94,7 @@ export const deynbookApi = createApi({
     'ActivityLog',
     'Superadmin',
     'Product',
+    'StoredGood',
   ],
   endpoints: (builder) => ({
     // Auth
@@ -455,6 +456,30 @@ export const deynbookApi = createApi({
       query: (id) => ({ url: `/products/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Product'],
     }),
+
+    // Stored Goods (Alaabta Dhigashada)
+    getStoredGoods: builder.query<
+      ApiEnvelope<{ items: any[]; summary: { activeCount: number; completedCount: number; totalCount: number } }>,
+      { customerId?: string; status?: string; search?: string } | void
+    >({
+      query: (params) => ({ url: '/stored-goods', params: params || {} }),
+      providesTags: ['StoredGood'],
+    }),
+    createStoredGoods: builder.mutation<ApiEnvelope<any[]>, Record<string, unknown>>({
+      query: (body) => ({ url: '/stored-goods', method: 'POST', body }),
+      invalidatesTags: ['StoredGood', 'Customer', 'Product'],
+    }),
+    withdrawStoredGood: builder.mutation<
+      ApiEnvelope<any>,
+      { id: string; quantity: number; note?: string; takenAt?: string }
+    >({
+      query: ({ id, ...body }) => ({ url: `/stored-goods/${id}/withdraw`, method: 'POST', body }),
+      invalidatesTags: ['StoredGood'],
+    }),
+    deleteStoredGood: builder.mutation<ApiEnvelope<{ deleted: boolean }>, string>({
+      query: (id) => ({ url: `/stored-goods/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['StoredGood'],
+    }),
   }),
 });
 
@@ -523,4 +548,8 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useGetStoredGoodsQuery,
+  useCreateStoredGoodsMutation,
+  useWithdrawStoredGoodMutation,
+  useDeleteStoredGoodMutation,
 } = deynbookApi;

@@ -21,17 +21,14 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   useCreateProductMutation,
   useDeleteProductMutation,
-  useGetMeQuery,
   useGetProductsQuery,
   useUpdateProductMutation,
 } from '@/services/api';
-import { formatMoney, minorToInputString, parseMoneyInputToMinor } from '@/utils/money';
+
+const QUICK_UNITS = ['kg', 'Bac', 'Litir', 'Xabbo', 'Kartoon', 'Jawaan'];
 
 export function ProductsPage() {
   const { t } = useTranslation();
-  const { data: meRes } = useGetMeQuery();
-  const currency = meRes?.data.business?.currency ?? 'USD';
-  const minorDigits = meRes?.data.business?.minorUnitDigits ?? 2;
 
   const [search, setSearch] = useState('');
   const { data: res, isLoading } = useGetProductsQuery({ search: search.trim() || undefined });
@@ -45,17 +42,15 @@ export function ProductsPage() {
 
   const [form, setForm] = useState({
     name: '',
-    unit: 'pcs',
-    priceInput: '',
-    category: 'General',
-    notes: '',
+    unit: 'kg',
+    category: 'Raashin',
   });
 
   const products = res?.data ?? [];
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ name: '', unit: 'pcs', priceInput: '', category: 'General', notes: '' });
+    setForm({ name: '', unit: 'kg', category: 'Raashin' });
     setModalOpen(true);
   };
 
@@ -63,50 +58,47 @@ export function ProductsPage() {
     setEditing(p);
     setForm({
       name: p.name,
-      unit: p.unit || 'pcs',
-      priceInput: p.defaultPriceMinor > 0 ? minorToInputString(p.defaultPriceMinor, minorDigits) : '',
-      category: p.category || 'General',
-      notes: p.notes || '',
+      unit: p.unit || 'kg',
+      category: p.category || 'Raashin',
     });
     setModalOpen(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const defaultPriceMinor = form.priceInput.trim()
-      ? parseMoneyInputToMinor(form.priceInput, minorDigits) ?? 0
-      : 0;
-
+    if (!form.name.trim()) {
+      toast.error('Geli magaca alaabta.');
+      return;
+    }
     try {
       const payload = {
         name: form.name.trim(),
-        unit: form.unit.trim() || 'pcs',
-        defaultPriceMinor,
+        unit: form.unit.trim() || 'kg',
+        defaultPriceMinor: 0,
         category: form.category.trim() || 'General',
-        notes: form.notes.trim(),
       };
       if (editing) {
         await updateProduct({ id: editing.id, body: payload }).unwrap();
-        toast.success('Product updated.');
+        toast.success('Alaabta waa la cusboonaysiiyay.');
       } else {
         await createProduct(payload).unwrap();
-        toast.success(`Product "${payload.name}" added.`);
+        toast.success(`"${payload.name} (${payload.unit})" waa la diiwaangeliyay.`);
       }
       setModalOpen(false);
     } catch (err: any) {
-      toast.error(err?.data?.error?.message || 'Failed to save product.');
+      toast.error(err?.data?.error?.message || 'Kaydinta alaabta way fashilantay.');
     }
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageHeader
         title={t('nav.products')}
-        subtitle="Ku diiwaangeli magacyada alaabaha si marka qof deyn qaato aad degdeg ugu doorato."
+        subtitle="Diiwaangeli magacyada alaabaha iyo halbeeggooda (tusaale: Bariis — kg). Qiimaha waxaa la qoraa marka deynta la diiwaangelinayo."
         actions={
           <Button size="sm" onClick={openCreate}>
             <Plus className="h-4 w-4" />
-            Add Product
+            Ku dar Alaab
           </Button>
         }
       />
@@ -116,7 +108,7 @@ export function ProductsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Search product name or category..."
+            placeholder="Raadi magaca alaabta ama halbeegga (kg, Litir...)"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -126,42 +118,45 @@ export function ProductsPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-20 rounded-2xl" />
           ))}
         </div>
       ) : products.length === 0 ? (
         <EmptyState
           icon={Package}
-          title="No products added yet"
-          description="Add your products (e.g. Bariis 50kg, Saliid 20L, Sonkor) so you can select them quickly when issuing customer debts."
+          title="Weli alaab laguma diiwaangelin"
+          description="Ku dar magacyada alaabahaaga sida Bariis (kg), Baasto (kg), Saliid (Litir) si marka qof deyn qaato aad degdeg ugu xulato."
           action={
             <Button size="sm" onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              Add First Product
+              Ku dar Alaabtii Ugu Horraysay
             </Button>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {products.map((p: any) => (
-            <Card key={p.id} className="p-4 flex items-center justify-between gap-3 hover:border-primary/40 transition-colors">
+            <Card
+              key={p.id}
+              className="p-3.5 flex items-center justify-between gap-3 hover:border-primary/40 transition-colors"
+            >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Package className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-foreground truncate">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {p.category} • {p.unit}
-                  </p>
-                  <p className="text-xs font-bold tabular-nums text-primary mt-0.5">
-                    {p.defaultPriceMinor > 0
-                      ? formatMoney(p.defaultPriceMinor, currency, minorDigits)
-                      : 'Flexible price'}
-                  </p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                      {p.unit || 'kg'}
+                    </span>
+                    {p.category && (
+                      <span className="text-[11px] text-muted-foreground truncate">{p.category}</span>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 shrink-0">
                 <Button variant="ghost" size="icon" onClick={() => openEdit(p)} aria-label="Edit">
                   <Edit className="h-4 w-4" />
                 </Button>
@@ -183,55 +178,63 @@ export function ProductsPage() {
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit Product' : 'Add Product'}</DialogTitle>
+            <DialogTitle>{editing ? 'Wax ka beddel Alaabta' : 'Ku dar Alaab Cusub'}</DialogTitle>
             <DialogDescription>
-              Saved products can be selected directly when recording a new customer debt.
+              Geli magaca alaabta iyo halbeeggeeda (Unit) oo keliya — tusaale: Bariis → kg.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSave} className="space-y-3.5">
-            <div className="space-y-1">
-              <Label>Product Name *</Label>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>Magaca Alaabta *</Label>
               <Input
-                placeholder="e.g. Bariis 50kg / Saliid 20L"
+                placeholder="tusaale: Bariis, Baasto, Sonkor, Saliid"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label>Default Price ({currency})</Label>
-                <Input
-                  inputMode="decimal"
-                  placeholder="0.00 (optional)"
-                  value={form.priceInput}
-                  onChange={(e) => setForm({ ...form, priceInput: e.target.value })}
-                  className="tabular-nums"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>Unit</Label>
-                <Input
-                  placeholder="kg, carton, pcs"
-                  value={form.unit}
-                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                />
+
+            <div className="space-y-1.5">
+              <Label>Halbeegga (Unit) *</Label>
+              <Input
+                placeholder="kg, Bac, Litir, Xabbo..."
+                value={form.unit}
+                onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                required
+              />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {QUICK_UNITS.map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => setForm({ ...form, unit: u })}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold border transition-colors ${
+                      form.unit.toLowerCase() === u.toLowerCase()
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-border bg-secondary/60 text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className="space-y-1">
-              <Label>Category</Label>
+
+            <div className="space-y-1.5">
+              <Label>Qaybta (Optional)</Label>
               <Input
-                placeholder="e.g. Raashin, Electronics, Hardware"
+                placeholder="tusaale: Raashin, Cabitaan, Bagaash"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               />
             </div>
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
-                Cancel
+                Ka noqo
               </Button>
               <Button type="submit" disabled={creating || updating}>
-                {creating || updating ? 'Saving...' : editing ? 'Save Changes' : 'Add Product'}
+                {creating || updating ? 'Waa la kaydinayaa...' : editing ? 'Kaydi Isbeddelka' : 'Kaydi Alaabta'}
               </Button>
             </DialogFooter>
           </form>
@@ -241,19 +244,19 @@ export function ProductsPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(v) => !v && setDeleteTarget(null)}
-        title={`Remove "${deleteTarget?.name}"?`}
-        description="This hides the product from your catalog without affecting past debt descriptions."
-        confirmLabel="Remove"
+        title={`Ka saar "${deleteTarget?.name}"?`}
+        description="Tani waxay alaabta ka qarinaysaa liiska iyadoo aan waxba u dhimayn deymihii hore."
+        confirmLabel="Ka saar"
         destructive
         loading={deleting}
         onConfirm={async () => {
           if (!deleteTarget) return;
           try {
             await deleteProduct(deleteTarget.id).unwrap();
-            toast.success('Product removed.');
+            toast.success('Alaabta waa la saaray.');
             setDeleteTarget(null);
           } catch (err: any) {
-            toast.error(err?.data?.error?.message || 'Delete failed.');
+            toast.error(err?.data?.error?.message || 'Tirtiriddu way fashilantay.');
           }
         }}
       />
