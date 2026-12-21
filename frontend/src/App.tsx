@@ -11,6 +11,7 @@ import { CustomersPage } from '@/pages/CustomersPage';
 import { CustomerProfilePage } from '@/pages/CustomerProfilePage';
 import { DebtsPage } from '@/pages/DebtsPage';
 import { PaymentsPage } from '@/pages/PaymentsPage';
+import { ProductsPage } from '@/pages/ProductsPage';
 import { CalendarPage } from '@/pages/CalendarPage';
 import { TransactionsPage } from '@/pages/TransactionsPage';
 import { OverdueDebtsPage } from '@/pages/OverdueDebtsPage';
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="customers/:id" element={<CustomerProfilePage />} />
           <Route path="debts" element={<DebtsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
+          <Route path="products" element={<ProductsPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="overdue" element={<OverdueDebtsPage />} />

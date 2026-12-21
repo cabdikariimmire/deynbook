@@ -97,40 +97,40 @@ export function ReportsPage() {
         <Skeleton className="h-80 rounded-2xl" />
       ) : (
         <>
-          {/* Summary Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="p-4 border-t-[3px] border-t-blue-500">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Period Debt Issued
-              </p>
-              <p className="mt-1 font-heading text-xl font-bold tabular-nums">
-                {formatMoney(report.summary.totalDebtIssuedMinor, currency, minorDigits)}
-              </p>
-            </Card>
-            <Card className="p-4 border-t-[3px] border-t-primary">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Period Collections
-              </p>
-              <p className="mt-1 font-heading text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                {formatMoney(report.summary.totalCollectionsMinor, currency, minorDigits)}
-              </p>
-            </Card>
-            <Card className="p-4 border-t-[3px] border-t-amber-500">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Total Outstanding
-              </p>
-              <p className="mt-1 font-heading text-xl font-bold tabular-nums">
-                {formatMoney(report.summary.totalOutstandingMinor, currency, minorDigits)}
-              </p>
-            </Card>
-            <Card className="p-4 border-t-[3px] border-t-red-500">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Total Overdue
-              </p>
-              <p className="mt-1 font-heading text-xl font-bold tabular-nums text-destructive">
+          {/* Summary Strip — 3 Cards in ONE row (mobile + desktop) + Overdue Strip */}
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-blue-500">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                  Debt Issued
+                </p>
+                <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums truncate">
+                  {formatMoney(report.summary.totalDebtIssuedMinor, currency, minorDigits)}
+                </p>
+              </Card>
+              <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-primary">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                  Collections
+                </p>
+                <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
+                  {formatMoney(report.summary.totalCollectionsMinor, currency, minorDigits)}
+                </p>
+              </Card>
+              <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-amber-500">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                  Outstanding
+                </p>
+                <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums truncate">
+                  {formatMoney(report.summary.totalOutstandingMinor, currency, minorDigits)}
+                </p>
+              </Card>
+            </div>
+            <div className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-4 py-2 text-xs">
+              <span className="font-semibold text-red-700 dark:text-red-300">Total Overdue</span>
+              <span className="font-heading text-sm font-bold tabular-nums text-destructive">
                 {formatMoney(report.summary.totalOverdueMinor, currency, minorDigits)}
-              </p>
-            </Card>
+              </span>
+            </div>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>

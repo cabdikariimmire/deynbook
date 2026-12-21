@@ -20,6 +20,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import activityLogRoutes from './routes/activityLogRoutes.js';
 import superadminRoutes from './routes/superadminRoutes.js';
+import productRoutes from './routes/productRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -81,6 +82,7 @@ export function createApp() {
   app.use('/api/v1/settings', settingsRoutes);
   app.use('/api/v1/activity-logs', activityLogRoutes);
   app.use('/api/v1/superadmin', superadminRoutes);
+  app.use('/api/v1/products', productRoutes);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

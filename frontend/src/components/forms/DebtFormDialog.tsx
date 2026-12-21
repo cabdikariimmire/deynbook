@@ -12,8 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useCreateDebtMutation, useGetCustomersQuery, useGetMeQuery } from '@/services/api';
-import { formatMoney, parseMoneyInputToMinor } from '@/utils/money';
+import { useCreateDebtMutation, useGetCustomersQuery, useGetMeQuery, useGetProductsQuery } from '@/services/api';
+import { formatMoney, minorToInputString, parseMoneyInputToMinor } from '@/utils/money';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import type { DebtCategory } from '@/types';
 
@@ -32,6 +32,7 @@ export function DebtFormDialog({
     { status: 'ACTIVE', limit: 100 },
     { skip: !open }
   );
+  const { data: productsRes } = useGetProductsQuery(undefined, { skip: !open });
   const [createDebt, { isLoading }] = useCreateDebtMutation();
 
   const business = meData?.data.business;
@@ -44,6 +45,8 @@ export function DebtFormDialog({
   const [newPhone, setNewPhone] = useState('');
   const [newAddress, setNewAddress] = useState('');
 
+  const [selectedProductId, setSelectedProductId] = useState('');
+  const [productQty, setProductQty] = useState('1');
   const [amountInput, setAmountInput] = useState('');
   const [category, setCategory] = useState<DebtCategory>('PRODUCT_PURCHASE');
   const [description, setDescription] = useState('');
@@ -53,6 +56,20 @@ export function DebtFormDialog({
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
   const customers = customersRes?.data ?? [];
+  const products = productsRes?.data ?? [];
+
+  const applyProductSelection = (prodId: string, qtyStr: string) => {
+    setSelectedProductId(prodId);
+    setProductQty(qtyStr);
+    const prod = products.find((p: any) => p.id === prodId);
+    if (!prod) return;
+    const qty = Math.max(1, Number.parseInt(qtyStr, 10) || 1);
+    setCategory('PRODUCT_PURCHASE');
+    setDescription(`${qty}x ${prod.name}${prod.unit ? ` (${prod.unit})` : ''}`);
+    if (prod.defaultPriceMinor > 0) {
+      setAmountInput(minorToInputString(prod.defaultPriceMinor * qty, minorDigits));
+    }
+  };
 
   useEffect(() => {
     if (open) {
@@ -61,6 +78,8 @@ export function DebtFormDialog({
       setNewFullName('');
       setNewPhone('');
       setNewAddress('');
+      setSelectedProductId('');
+      setProductQty('1');
       setAmountInput('');
       setCategory('PRODUCT_PURCHASE');
       setDescription('');
@@ -250,6 +269,42 @@ export function DebtFormDialog({
                   value={newAddress}
                   onChange={(e) => setNewAddress(e.target.value)}
                   className="bg-card"
+                />
+              </div>
+            </div>
+          )}
+
+          {products.length > 0 && (
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="col-span-2 space-y-1.5">
+                <Label htmlFor="debt-product">Select Product (Alaabta)</Label>
+                <select
+                  id="debt-product"
+                  value={selectedProductId}
+                  onChange={(e) => applyProductSelection(e.target.value, productQty)}
+                  className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Custom description / Choose product...</option>
+                  {products.map((p: any) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.defaultPriceMinor > 0
+                        ? ` — ${formatMoney(p.defaultPriceMinor, currency, minorDigits)}`
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="debt-qty">Qty</Label>
+                <Input
+                  id="debt-qty"
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  value={productQty}
+                  onChange={(e) => applyProductSelection(selectedProductId, e.target.value)}
+                  className="tabular-nums"
                 />
               </div>
             </div>

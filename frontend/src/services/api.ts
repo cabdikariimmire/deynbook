@@ -93,6 +93,7 @@ export const deynbookApi = createApi({
     'Settings',
     'ActivityLog',
     'Superadmin',
+    'Product',
   ],
   endpoints: (builder) => ({
     // Auth
@@ -436,6 +437,24 @@ export const deynbookApi = createApi({
       query: (params) => ({ url: '/superadmin/audit-logs', params }),
       providesTags: ['Superadmin'],
     }),
+
+    // Products Catalog
+    getProducts: builder.query<ApiEnvelope<any[]>, { search?: string } | void>({
+      query: (params) => ({ url: '/products', params: params || undefined }),
+      providesTags: ['Product'],
+    }),
+    createProduct: builder.mutation<ApiEnvelope<any>, Record<string, unknown>>({
+      query: (body) => ({ url: '/products', method: 'POST', body }),
+      invalidatesTags: ['Product'],
+    }),
+    updateProduct: builder.mutation<ApiEnvelope<any>, { id: string; body: Record<string, unknown> }>({
+      query: ({ id, body }) => ({ url: `/products/${id}`, method: 'PATCH', body }),
+      invalidatesTags: ['Product'],
+    }),
+    deleteProduct: builder.mutation<ApiEnvelope<{ deleted: boolean }>, string>({
+      query: (id) => ({ url: `/products/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Product'],
+    }),
   }),
 });
 
@@ -500,4 +519,8 @@ export const {
   useUpdateSuperadminUserMutation,
   useDeleteSuperadminUserMutation,
   useGetSuperadminAuditLogsQuery,
+  useGetProductsQuery,
+  useCreateProductMutation,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
 } = deynbookApi;

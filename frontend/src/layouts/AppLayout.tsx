@@ -7,7 +7,6 @@ import {
   Bell,
   BookOpen,
   Building2,
-  Calendar,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -18,6 +17,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Package,
   Plus,
   QrCode,
   Search,
@@ -83,7 +83,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/customers', labelKey: 'nav.customers', icon: Users, moduleKey: 'customers' },
       { to: '/debts', labelKey: 'nav.debts', icon: BookOpen, moduleKey: 'debts' },
       { to: '/payments', labelKey: 'nav.payments', icon: CreditCard, moduleKey: 'payments' },
-      { to: '/calendar', labelKey: 'nav.calendar', icon: Calendar },
+      { to: '/products', labelKey: 'nav.products', icon: Package },
     ],
   },
   {
@@ -100,6 +100,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/customers': 'nav.customers',
   '/debts': 'nav.debts',
   '/payments': 'nav.payments',
+  '/products': 'nav.products',
   '/calendar': 'nav.calendar',
   '/transactions': 'nav.transactions',
   '/overdue': 'nav.overdue',
@@ -584,10 +585,14 @@ export function AppLayout() {
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 top-12 z-40 w-52 rounded-xl border border-border bg-card p-1.5 shadow-elevated">
+                <div className="absolute right-0 top-12 z-40 w-56 rounded-xl border border-border bg-card p-1.5 shadow-elevated">
                   <div className="px-3 py-2 border-b border-border mb-1">
                     <p className="text-xs font-semibold text-foreground truncate">{business?.name}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      {user?.email?.endsWith('@phone.deynbook.local')
+                        ? user?.phone || user?.fullName
+                        : user?.email}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -600,6 +605,19 @@ export function AppLayout() {
                     <UserIcon className="h-4 w-4 text-muted-foreground" />
                     {t('nav.profile')}
                   </button>
+                  {user?.role === 'OWNER' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        navigate('/settings');
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent"
+                    >
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      {t('nav.settings')}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -661,7 +679,7 @@ export function AppLayout() {
           </button>
         )}
         <NavLink
-          to={isSuperadmin ? '/superadmin/users' : '/calendar'}
+          to={isSuperadmin ? '/superadmin/users' : '/products'}
           className={({ isActive }) =>
             cn(
               'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
@@ -669,17 +687,32 @@ export function AppLayout() {
             )
           }
         >
-          {isSuperadmin ? <Users className="h-5 w-5" /> : <Calendar className="h-5 w-5" />}
-          <span>{isSuperadmin ? 'Users' : t('nav.calendar')}</span>
+          {isSuperadmin ? <Users className="h-5 w-5" /> : <Package className="h-5 w-5" />}
+          <span>{isSuperadmin ? 'Users' : t('nav.products')}</span>
         </NavLink>
-        <button
-          type="button"
-          onClick={() => setMobileMoreOpen(true)}
-          className="flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium text-muted-foreground"
-        >
-          <Menu className="h-5 w-5" />
-          <span>{t('nav.more')}</span>
-        </button>
+        {isSuperadmin ? (
+          <button
+            type="button"
+            onClick={() => setMobileMoreOpen(true)}
+            className="flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium text-muted-foreground"
+          >
+            <Menu className="h-5 w-5" />
+            <span>{t('nav.more')}</span>
+          </button>
+        ) : (
+          <NavLink
+            to="/reports"
+            className={({ isActive }) =>
+              cn(
+                'flex flex-col items-center justify-center min-w-[56px] gap-0.5 py-1 text-[11px] font-medium',
+                isActive ? 'text-primary' : 'text-muted-foreground'
+              )
+            }
+          >
+            <BarChart3 className="h-5 w-5" />
+            <span>{t('nav.reports')}</span>
+          </NavLink>
+        )}
       </nav>
 
       {/* Mobile Quick Add Bottom Sheet */}

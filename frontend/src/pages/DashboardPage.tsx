@@ -159,125 +159,136 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Row 2: Four Clean Financial KPI Cards */}
+      {/* Row 2: 3 Primary Financial KPI Cards in ONE row (mobile + desktop) + Overdue Strip */}
       {isLoading || !dash ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl" />
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 sm:h-32 rounded-2xl" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {[
-            {
-              title: t('dashboard.totalDebtIssued'),
-              amount: dash.cards.totalDebtIssued.amountMinor,
-              sub: `${dash.cards.totalDebtIssued.count} debt(s) in period`,
-              changePct: dash.cards.totalDebtIssued.changePct,
-              pill: rangePreset.toUpperCase(),
-              icon: BookOpen,
-              topAccent: 'border-t-blue-500',
-              iconBg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
-              spark: dash.cards.totalDebtIssued.sparkline,
-              sparkColor: '#3B82F6',
-            },
-            {
-              title: t('dashboard.totalPaymentsReceived'),
-              amount: dash.cards.totalPaymentsReceived.amountMinor,
-              sub: `${dash.cards.totalPaymentsReceived.count} payment(s) in period`,
-              changePct: dash.cards.totalPaymentsReceived.changePct,
-              pill: rangePreset.toUpperCase(),
-              icon: CreditCard,
-              topAccent: 'border-t-primary',
-              iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
-              spark: dash.cards.totalPaymentsReceived.sparkline,
-              sparkColor: '#059669',
-            },
-            {
-              title: t('dashboard.outstandingBalance'),
-              amount: dash.cards.outstandingBalance.amountMinor,
-              sub: `${dash.cards.outstandingBalance.customerCount} customer(s)`,
-              changePct: dash.cards.outstandingBalance.changePct,
-              pill: 'As of Today',
-              icon: Wallet,
-              topAccent: 'border-t-amber-500',
-              iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
-              spark: null,
-              sparkColor: '#F59E0B',
-            },
-            {
-              title: t('dashboard.overdueBalance'),
-              amount: dash.cards.overdueBalance.amountMinor,
-              sub: `${dash.cards.overdueBalance.debtCount} overdue debt(s)`,
-              changePct: dash.cards.overdueBalance.changePct,
-              pill: 'As of Today',
-              icon: AlertTriangle,
-              topAccent: 'border-t-red-500',
-              iconBg: 'bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400',
-              spark: null,
-              sparkColor: '#EF4444',
-            },
-          ].map((card, idx) => {
-            const Icon = card.icon;
-            const showTrend = card.changePct !== null && card.changePct !== 0;
-            const positiveChange = (card.changePct ?? 0) > 0;
-            return (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18, delay: idx * 0.03 }}
-              >
-                <Card className={`h-full border-t-[3px] ${card.topAccent} hover:shadow-elevated transition-shadow`}>
-                  <CardContent className="p-5 flex flex-col justify-between h-full gap-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-muted-foreground truncate">
-                          {card.title}
-                        </p>
-                        <p className="mt-1.5 font-heading text-2xl font-bold tabular-nums text-foreground">
-                          {formatMoney(card.amount, currency, minorDigits)}
-                        </p>
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            {[
+              {
+                title: t('dashboard.totalDebtIssued'),
+                shortTitle: t('nav.debts'),
+                amount: dash.cards.totalDebtIssued.amountMinor,
+                sub: `${dash.cards.totalDebtIssued.count} debt(s)`,
+                changePct: dash.cards.totalDebtIssued.changePct,
+                pill: rangePreset.toUpperCase(),
+                icon: BookOpen,
+                topAccent: 'border-t-blue-500',
+                iconBg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
+                spark: dash.cards.totalDebtIssued.sparkline,
+                sparkColor: '#3B82F6',
+              },
+              {
+                title: t('dashboard.totalPaymentsReceived'),
+                shortTitle: t('nav.payments'),
+                amount: dash.cards.totalPaymentsReceived.amountMinor,
+                sub: `${dash.cards.totalPaymentsReceived.count} pay(s)`,
+                changePct: dash.cards.totalPaymentsReceived.changePct,
+                pill: rangePreset.toUpperCase(),
+                icon: CreditCard,
+                topAccent: 'border-t-primary',
+                iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
+                spark: dash.cards.totalPaymentsReceived.sparkline,
+                sparkColor: '#059669',
+              },
+              {
+                title: t('dashboard.outstandingBalance'),
+                shortTitle: 'Haraaga',
+                amount: dash.cards.outstandingBalance.amountMinor,
+                sub: `${dash.cards.outstandingBalance.customerCount} cust.`,
+                changePct: dash.cards.outstandingBalance.changePct,
+                pill: 'Today',
+                icon: Wallet,
+                topAccent: 'border-t-amber-500',
+                iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+                spark: null,
+                sparkColor: '#F59E0B',
+              },
+            ].map((card, idx) => {
+              const Icon = card.icon;
+              const showTrend = card.changePct !== null && card.changePct !== 0;
+              const positiveChange = (card.changePct ?? 0) > 0;
+              return (
+                <motion.div
+                  key={card.title}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, delay: idx * 0.03 }}
+                >
+                  <Card className={`h-full border-t-[3px] ${card.topAccent} hover:shadow-elevated transition-shadow`}>
+                    <CardContent className="p-2.5 sm:p-5 flex flex-col justify-between h-full gap-2 sm:gap-3">
+                      <div className="flex items-start justify-between gap-1.5">
+                        <div className="min-w-0">
+                          <p className="text-[10px] sm:text-xs font-medium text-muted-foreground truncate">
+                            <span className="sm:hidden">{card.shortTitle}</span>
+                            <span className="hidden sm:inline">{card.title}</span>
+                          </p>
+                          <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
+                            {formatMoney(card.amount, currency, minorDigits)}
+                          </p>
+                        </div>
+                        <div
+                          className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${card.iconBg}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </div>
                       </div>
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${card.iconBg}`}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-border/60">
-                      <span className="text-muted-foreground truncate">{card.sub}</span>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {card.spark && <MiniSparkline values={card.spark} color={card.sparkColor} />}
-                        {showTrend ? (
-                          <span
-                            className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${
-                              positiveChange
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-red-600 dark:text-red-400'
-                            }`}
-                          >
-                            {positiveChange ? (
-                              <TrendingUp className="h-3.5 w-3.5" />
-                            ) : (
-                              <TrendingDown className="h-3.5 w-3.5" />
-                            )}
-                            {positiveChange ? '+' : ''}
-                            {card.changePct}%
-                          </span>
-                        ) : (
-                          <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            {card.pill}
-                          </span>
-                        )}
+                      <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs pt-1.5 sm:pt-2 border-t border-border/60">
+                        <span className="text-muted-foreground truncate">{card.sub}</span>
+                        <div className="hidden sm:flex items-center gap-2 shrink-0">
+                          {card.spark && <MiniSparkline values={card.spark} color={card.sparkColor} />}
+                          {showTrend ? (
+                            <span
+                              className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${
+                                positiveChange
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : 'text-red-600 dark:text-red-400'
+                              }`}
+                            >
+                              {positiveChange ? (
+                                <TrendingUp className="h-3.5 w-3.5" />
+                              ) : (
+                                <TrendingDown className="h-3.5 w-3.5" />
+                              )}
+                              {positiveChange ? '+' : ''}
+                              {card.changePct}%
+                            </span>
+                          ) : (
+                            <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              {card.pill}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            );
-          })}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Compact Overdue Strip */}
+          <Link
+            to="/overdue"
+            className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-4 py-2.5 text-xs hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+          >
+            <span className="flex items-center gap-2 font-medium text-red-700 dark:text-red-300">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{t('dashboard.overdueBalance')}</span>
+              <span className="text-muted-foreground font-normal">
+                ({dash.cards.overdueBalance.debtCount} debt(s))
+              </span>
+            </span>
+            <span className="font-heading text-sm font-bold tabular-nums text-destructive">
+              {formatMoney(dash.cards.overdueBalance.amountMinor, currency, minorDigits)}
+            </span>
+          </Link>
         </div>
       )}
 
