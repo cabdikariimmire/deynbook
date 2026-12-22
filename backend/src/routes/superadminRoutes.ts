@@ -235,6 +235,20 @@ router.get('/tenants', async (req: Request, res: Response, next: NextFunction) =
           ? b.enabledModules
           : [...ALL_TENANT_MODULES];
 
+      const billingCycle = (b.billingCycle ?? 'TRIAL_1M') as
+        | 'FREE_FOREVER'
+        | 'TRIAL_1M'
+        | 'MONTHLY'
+        | 'YEARLY';
+      const expDate = b.subscriptionExpiresAt ? new Date(b.subscriptionExpiresAt) : null;
+      const diffMs = expDate ? expDate.getTime() - Date.now() : null;
+      const isSubscriptionExpired =
+        billingCycle !== 'FREE_FOREVER' && diffMs !== null && diffMs <= 0;
+      const daysRemaining =
+        billingCycle === 'FREE_FOREVER' || diffMs === null
+          ? null
+          : Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+
       return {
         id,
         name: b.name,
@@ -245,6 +259,10 @@ router.get('/tenants', async (req: Request, res: Response, next: NextFunction) =
         timezone: b.timezone,
         status: b.status ?? 'ACTIVE',
         plan: b.plan ?? 'PRO',
+        billingCycle,
+        subscriptionExpiresAt: expDate ? expDate.toISOString() : null,
+        isSubscriptionExpired,
+        daysRemaining,
         brandPrimaryColor: b.brandPrimaryColor ?? '#059669',
         brandSecondaryColor: b.brandSecondaryColor ?? '#0F172A',
         enabledModules,
@@ -385,6 +403,73 @@ router.patch(
       });
 
       return sendSuccess(res, { id: biz._id.toString(), enabledModules: biz.enabledModules });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+const updatePlanSchema = z.object({
+  plan: z.enum(['FREE', 'PRO', 'ENTERPRISE']),
+  billingCycle: z.enum(['FREE_FOREVER', 'TRIAL_1M', 'MONTHLY', 'YEARLY']),
+  extendFromCurrent: z.boolean().optional().default(false),
+  customDays: z.number().int().min(1).max(3650).optional(),
+});
+
+router.patch(
+  '/tenants/:id/plan',
+  validateBody(updatePlanSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const biz = await Business.findById(req.params.id);
+      if (!biz) throw new AppError(404, 'TENANT_NOT_FOUND', 'Tenant business not found.');
+
+      const { plan, billingCycle, extendFromCurrent, customDays } = req.body;
+      biz.plan = plan;
+      biz.billingCycle = billingCycle;
+
+      if (billingCycle === 'FREE_FOREVER') {
+        biz.subscriptionExpiresAt = null;
+      } else {
+        const daysToAdd =
+          customDays ?? (billingCycle === 'YEARLY' ? 365 : 30);
+        const baseTime =
+          extendFromCurrent &&
+          biz.subscriptionExpiresAt &&
+          biz.subscriptionExpiresAt.getTime() > Date.now()
+            ? biz.subscriptionExpiresAt.getTime()
+            : Date.now();
+        biz.subscriptionExpiresAt = new Date(baseTime + daysToAdd * 24 * 60 * 60 * 1000);
+      }
+
+      // Ensure reactivated if assigning a fresh active plan
+      if (biz.status === 'SUSPENDED') {
+        biz.status = 'ACTIVE';
+      }
+
+      await biz.save();
+
+      await logActivity({
+        user: req.user!,
+        action: 'TENANT_PLAN_UPDATED',
+        entityType: 'Business',
+        entityId: biz._id,
+        description: `Superadmin assigned ${plan} (${billingCycle}) to "${biz.name}"${
+          biz.subscriptionExpiresAt
+            ? ` until ${biz.subscriptionExpiresAt.toISOString().slice(0, 10)}`
+            : ' (never expires)'
+        }.`,
+        ipAddress: req.ip,
+      });
+
+      return sendSuccess(res, {
+        id: biz._id.toString(),
+        plan: biz.plan,
+        billingCycle: biz.billingCycle,
+        subscriptionExpiresAt: biz.subscriptionExpiresAt
+          ? biz.subscriptionExpiresAt.toISOString()
+          : null,
+      });
     } catch (err) {
       next(err);
     }

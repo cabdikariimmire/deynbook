@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
   Download,
   Edit,
@@ -111,9 +114,48 @@ export function CustomerProfilePage() {
   } | null>(null);
 
   const customer = customerRes?.data;
-  const debts = debtsRes?.data ?? [];
-  const payments = paymentsRes?.data ?? [];
+  const debts = useMemo(() => debtsRes?.data ?? [], [debtsRes]);
+  const payments = useMemo(() => paymentsRes?.data ?? [], [paymentsRes]);
   const ledger = ledgerRes?.data;
+
+  const currentMonthKey = useMemo(() => new Date().toISOString().slice(0, 7), []);
+  const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+
+  // Total valid payments made in the CURRENT month (YYYY-MM)
+  const paidThisMonthMinor = useMemo(() => {
+    return payments
+      .filter((p) => !p.isReversed && new Date(p.paidAt).toISOString().slice(0, 7) === currentMonthKey)
+      .reduce((sum, p) => sum + p.amountMinor, 0);
+  }, [payments, currentMonthKey]);
+
+  // Group ledger entries by month (YYYY-MM), newest month on TOP so current month is always first!
+  const monthlyLedgerGroups = useMemo(() => {
+    const entries = ledger?.entries ?? [];
+    const map = new Map<
+      string,
+      { monthKey: string; label: string; debitMinor: number; creditMinor: number; entries: typeof entries }
+    >();
+
+    for (const entry of entries) {
+      const mKey = (entry.localDate || '').slice(0, 7) || currentMonthKey;
+      if (!map.has(mKey)) {
+        const [y, m] = mKey.split('-').map(Number);
+        const label =
+          y && m
+            ? new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+            : mKey;
+        map.set(mKey, { monthKey: mKey, label, debitMinor: 0, creditMinor: 0, entries: [] });
+      }
+      const grp = map.get(mKey)!;
+      grp.debitMinor += entry.debitMinor;
+      grp.creditMinor += entry.creditMinor;
+      grp.entries.push(entry);
+    }
+
+    return Array.from(map.values())
+      .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
+      .map((g) => ({ ...g, entries: [...g.entries].reverse() }));
+  }, [ledger, currentMonthKey]);
 
   if (isLoading) {
     return (
@@ -259,33 +301,33 @@ export function CustomerProfilePage() {
         </div>
       </Card>
 
-      {/* 3 KPI Summary Cards in 1 Row on Mobile & Desktop */}
+      {/* 3 KPI Summary Cards in 1 Row: 1. Outstanding Balance (drops as paid), 2. Paid This Month, 3. All-Time Total */}
       <div className="space-y-2">
         <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-blue-500">
-            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
-              {t('profile.totalDebt')}
-            </p>
-            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
-              {formatMoney(customer.totalDebtMinor, currency, minorDigits)}
-            </p>
-          </Card>
-
-          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-emerald-500">
-            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
-              {t('profile.totalPaid')}
-            </p>
-            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
-              {formatMoney(customer.totalPaidMinor, currency, minorDigits)}
-            </p>
-          </Card>
-
           <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-amber-500">
             <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
               {t('profile.remainingBalance')}
             </p>
             <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
               {formatMoney(customer.outstandingBalanceMinor, currency, minorDigits)}
+            </p>
+          </Card>
+
+          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-emerald-500">
+            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
+              Bixiyay Bishan
+            </p>
+            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
+              {formatMoney(paidThisMonthMinor, currency, minorDigits)}
+            </p>
+          </Card>
+
+          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-blue-500">
+            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
+              Taariikhda Guud
+            </p>
+            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
+              {formatMoney(customer.totalDebtMinor, currency, minorDigits)}
             </p>
           </Card>
         </div>
@@ -687,44 +729,94 @@ export function CustomerProfilePage() {
                   </table>
                 </div>
 
-                {/* Mobile Receipt-Style Ledger Cards */}
+                {/* Mobile Receipt-Style Monthly-Grouped Ledger (Newest Month on Top, Older Months Collapsible Below) */}
                 <div className="md:hidden divide-y divide-border border-t border-border">
-                  {(ledger?.entries ?? []).map((entry) => {
-                    const isDebit = entry.debitMinor > 0;
+                  {monthlyLedgerGroups.map((group, gIdx) => {
+                    const isFirst = gIdx === 0;
+                    const isExpanded = openMonths[group.monthKey] ?? isFirst;
+                    const isMonthSettled =
+                      !isFirst && group.creditMinor >= group.debitMinor && group.debitMinor > 0;
                     return (
-                      <div key={entry.id} className="p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-foreground">
-                              {entry.code}
+                      <div key={group.monthKey}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenMonths((prev) => ({
+                              ...prev,
+                              [group.monthKey]: !isExpanded,
+                            }))
+                          }
+                          className="flex w-full items-center justify-between gap-2 bg-secondary/45 px-3.5 py-2.5 text-left"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {isExpanded ? (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                            )}
+                            <span className="font-heading text-xs font-bold text-foreground truncate">
+                              {group.label}
                             </span>
-                            <span className="text-xs tabular-nums text-muted-foreground">
-                              {entry.localDate}
-                            </span>
+                            {isFirst && (
+                              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
+                                Bishan
+                              </span>
+                            )}
+                            {isMonthSettled && (
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                <CheckCircle2 className="h-3 w-3" />
+                                La bixiyay
+                              </span>
+                            )}
                           </div>
-                          <span
-                            className={`text-sm font-bold tabular-nums shrink-0 ${
-                              isDebit
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-emerald-600 dark:text-emerald-400'
-                            }`}
-                          >
-                            {isDebit
-                              ? `+${formatMoney(entry.debitMinor, currency, minorDigits)}`
-                              : `-${formatMoney(entry.creditMinor, currency, minorDigits)}`}
+                          <span className="text-[11px] font-semibold tabular-nums text-muted-foreground shrink-0">
+                            {group.entries.length}
                           </span>
-                        </div>
+                        </button>
 
-                        <ItemizedDescription description={entry.description} />
+                        {isExpanded && (
+                          <div className="divide-y divide-border">
+                            {group.entries.map((entry) => {
+                              const isDebit = entry.debitMinor > 0;
+                              return (
+                                <div key={entry.id} className="p-3.5 space-y-2.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-foreground">
+                                        {entry.code}
+                                      </span>
+                                      <span className="text-xs tabular-nums text-muted-foreground">
+                                        {entry.localDate}
+                                      </span>
+                                    </div>
+                                    <span
+                                      className={`text-sm font-bold tabular-nums shrink-0 ${
+                                        isDebit
+                                          ? 'text-amber-600 dark:text-amber-400'
+                                          : 'text-emerald-600 dark:text-emerald-400'
+                                      }`}
+                                    >
+                                      {isDebit
+                                        ? `+${formatMoney(entry.debitMinor, currency, minorDigits)}`
+                                        : `-${formatMoney(entry.creditMinor, currency, minorDigits)}`}
+                                    </span>
+                                  </div>
 
-                        <div className="flex items-center justify-between pt-1 border-t border-border/50 text-xs">
-                          <span className="text-muted-foreground">
-                            {t('profile.runningBalance')}
-                          </span>
-                          <span className="font-bold tabular-nums text-foreground">
-                            {formatMoney(entry.runningBalanceMinor, currency, minorDigits)}
-                          </span>
-                        </div>
+                                  <ItemizedDescription description={entry.description} />
+
+                                  <div className="flex items-center justify-between pt-1 border-t border-border/50 text-xs">
+                                    <span className="text-muted-foreground">
+                                      {t('profile.runningBalance')}
+                                    </span>
+                                    <span className="font-bold tabular-nums text-foreground">
+                                      {formatMoney(entry.runningBalanceMinor, currency, minorDigits)}
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     );
                   })}

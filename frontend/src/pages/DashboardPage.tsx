@@ -7,13 +7,13 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   BarChart3,
-  BookOpen,
   CalendarClock,
   CreditCard,
   Plus,
   TrendingDown,
   TrendingUp,
   Wallet,
+  Users,
 } from 'lucide-react';
 import {
   Area,
@@ -194,22 +194,22 @@ export function DashboardPage() {
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {[
               {
-                title: t('dashboard.totalDebtIssued'),
-                shortTitle: t('nav.debts'),
-                amount: dash.cards.totalDebtIssued.amountMinor,
-                sub: `${dash.cards.totalDebtIssued.count} ${t('customers.debt').toLowerCase()}`,
-                changePct: dash.cards.totalDebtIssued.changePct,
-                pill: rangePreset.toUpperCase(),
-                icon: BookOpen,
-                topAccent: 'border-t-blue-500',
-                iconBg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
-                spark: dash.cards.totalDebtIssued.sparkline,
-                sparkColor: '#3B82F6',
+                title: t('dashboard.outstandingBalance'),
+                shortTitle: t('dashboard.outstandingBalance'),
+                displayValue: formatMoney(dash.cards.outstandingBalance.amountMinor, currency, minorDigits),
+                sub: `${dash.cards.outstandingBalance.customerCount} ${t('nav.customersShort').toLowerCase()}`,
+                changePct: dash.cards.outstandingBalance.changePct,
+                pill: 'Hadda',
+                icon: Wallet,
+                topAccent: 'border-t-amber-500',
+                iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+                spark: null,
+                sparkColor: '#F59E0B',
               },
               {
                 title: t('dashboard.totalPaymentsReceived'),
                 shortTitle: t('customers.paid'),
-                amount: dash.cards.totalPaymentsReceived.amountMinor,
+                displayValue: formatMoney(dash.cards.totalPaymentsReceived.amountMinor, currency, minorDigits),
                 sub: `${dash.cards.totalPaymentsReceived.count} ${t('customers.paid').toLowerCase()}`,
                 changePct: dash.cards.totalPaymentsReceived.changePct,
                 pill: rangePreset.toUpperCase(),
@@ -220,17 +220,17 @@ export function DashboardPage() {
                 sparkColor: '#059669',
               },
               {
-                title: t('dashboard.outstandingBalance'),
-                shortTitle: t('customers.balance'),
-                amount: dash.cards.outstandingBalance.amountMinor,
-                sub: `${dash.cards.outstandingBalance.customerCount} ${t('nav.customersShort').toLowerCase()}`,
-                changePct: dash.cards.outstandingBalance.changePct,
-                pill: 'Today',
-                icon: Wallet,
-                topAccent: 'border-t-amber-500',
-                iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+                title: t('nav.customers'),
+                shortTitle: t('nav.customersShort'),
+                displayValue: String(dash.cards.outstandingBalance.customerCount),
+                sub: `${dash.cards.totalDebtIssued.count} ${t('customers.debt').toLowerCase()}`,
+                changePct: null,
+                pill: 'Deyn leh',
+                icon: Users,
+                topAccent: 'border-t-blue-500',
+                iconBg: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
                 spark: null,
-                sparkColor: '#F59E0B',
+                sparkColor: '#3B82F6',
               },
             ].map((card, idx) => {
               const Icon = card.icon;
@@ -252,7 +252,7 @@ export function DashboardPage() {
                             <span className="hidden sm:inline">{card.title}</span>
                           </p>
                           <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
-                            {formatMoney(card.amount, currency, minorDigits)}
+                            {card.displayValue}
                           </p>
                         </div>
                         <div

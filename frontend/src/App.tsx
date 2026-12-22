@@ -161,6 +161,22 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="superadmin/plans"
+            element={
+              <ProtectedRoute roles={['SUPERADMIN']}>
+                <SuperadminPage section="plans" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="superadmin/settings"
+            element={
+              <ProtectedRoute roles={['SUPERADMIN']}>
+                <SuperadminPage section="settings" />
+              </ProtectedRoute>
+            }
+          />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -387,6 +387,23 @@ export const deynbookApi = createApi({
       }),
       invalidatesTags: ['Superadmin'],
     }),
+    updateSuperadminTenantPlan: builder.mutation<
+      ApiEnvelope<any>,
+      {
+        id: string;
+        plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+        billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
+        extendFromCurrent?: boolean;
+        customDays?: number;
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/superadmin/tenants/${id}/plan`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['Superadmin', 'Auth'],
+    }),
     resetTenantOwnerPassword: builder.mutation<
       ApiEnvelope<{ reset: boolean; ownerName: string }>,
       { id: string; newPassword: string }
@@ -536,6 +553,7 @@ export const {
   useCreateSuperadminTenantMutation,
   useUpdateSuperadminTenantMutation,
   useUpdateSuperadminTenantModulesMutation,
+  useUpdateSuperadminTenantPlanMutation,
   useResetTenantOwnerPasswordMutation,
   useUpdateTenantStatusMutation,
   useDeleteSuperadminTenantMutation,

@@ -31,6 +31,10 @@ export interface BusinessInfo {
   defaultLanguage: 'so' | 'en';
   status?: 'ACTIVE' | 'SUSPENDED';
   plan?: 'FREE' | 'PRO' | 'ENTERPRISE';
+  billingCycle?: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
+  subscriptionExpiresAt?: string | null;
+  isSubscriptionExpired?: boolean;
+  daysRemaining?: number | null;
   brandPrimaryColor?: string;
   brandSecondaryColor?: string;
   enabledModules?: string[];

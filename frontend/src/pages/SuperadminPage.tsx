@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  CreditCard,
   Download,
   Edit,
   KeyRound,
@@ -44,6 +45,7 @@ import {
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { PaginationBar } from '@/components/shared/StatusBadge';
 import {
+  useChangePasswordMutation,
   useConnectSuperadminWhatsAppMutation,
   useCreateSuperadminTenantMutation,
   useCreateSuperadminUserMutation,
@@ -59,6 +61,7 @@ import {
   useSendSuperadminWhatsAppTestMutation,
   useUpdateSuperadminTenantModulesMutation,
   useUpdateSuperadminTenantMutation,
+  useUpdateSuperadminTenantPlanMutation,
   useUpdateSuperadminUserMutation,
   useUpdateTenantStatusMutation,
 } from '@/services/api';
@@ -79,20 +82,39 @@ const MODULE_META: Array<{ key: string; label: string; description: string }> = 
 export function SuperadminPage({
   section = 'tenants',
 }: {
-  section?: 'tenants' | 'whatsapp' | 'users' | 'audit';
+  section?: 'tenants' | 'plans' | 'whatsapp' | 'users' | 'audit' | 'settings';
 }) {
   // ---- Tenants State ----
   const [tenantSearch, setTenantSearch] = useState('');
   const { data: tenantsRes, isLoading: loadingTenants } = useGetSuperadminTenantsQuery(
     { search: tenantSearch.trim() || undefined },
-    { skip: section !== 'tenants' && section !== 'users' }
+    { skip: section !== 'tenants' && section !== 'users' && section !== 'plans' }
   );
   const [createTenant, { isLoading: creatingTenant }] = useCreateSuperadminTenantMutation();
   const [updateTenant, { isLoading: updatingTenant }] = useUpdateSuperadminTenantMutation();
   const [updateModules, { isLoading: savingModules }] = useUpdateSuperadminTenantModulesMutation();
+  const [updateTenantPlan, { isLoading: savingPlan }] = useUpdateSuperadminTenantPlanMutation();
+  const [changeMyPassword, { isLoading: changingMyPass }] = useChangePasswordMutation();
   const [resetOwnerPass, { isLoading: resettingPass }] = useResetTenantOwnerPasswordMutation();
   const [updateTenantStatus] = useUpdateTenantStatusMutation();
   const [deleteTenant, { isLoading: deletingTenant }] = useDeleteSuperadminTenantMutation();
+
+  const [planTarget, setPlanTarget] = useState<any>(null);
+  const [planForm, setPlanForm] = useState<{
+    plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+    billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
+    extendFromCurrent: boolean;
+  }>({
+    plan: 'PRO',
+    billingCycle: 'MONTHLY',
+    extendFromCurrent: true,
+  });
+
+  const [myPassForm, setMyPassForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
@@ -1188,6 +1210,273 @@ export function SuperadminPage({
     );
   }
 
+  // ==================== SECTION: PLANS & BILLING ====================
+  if (section === 'plans') {
+    const tenants = tenantsRes?.data?.tenants ?? [];
+    const freeForeverCount = tenants.filter((t: any) => t.billingCycle === 'FREE_FOREVER').length;
+    const expiredCount = tenants.filter((t: any) => t.isSubscriptionExpired).length;
+    const activeSubCount = tenants.length - expiredCount;
+
+    const assignQuickPlan = async (
+      t: any,
+      plan: 'FREE' | 'PRO' | 'ENTERPRISE',
+      billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY'
+    ) => {
+      try {
+        await updateTenantPlan({
+          id: t.id,
+          plan,
+          billingCycle,
+          extendFromCurrent: billingCycle === 'MONTHLY' || billingCycle === 'YEARLY',
+        }).unwrap();
+        toast.success(`Plan updated for ${t.name}: ${plan} (${billingCycle.replace('_', ' ')})`);
+      } catch (err: any) {
+        toast.error(err?.data?.error?.message || 'Failed to update plan.');
+      }
+    };
+
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Card className="p-5 border-t-[3px] border-t-emerald-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Free Forever (Bilaash Abad)
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+              {freeForeverCount}
+            </p>
+          </Card>
+          <Card className="p-5 border-t-[3px] border-t-blue-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Active Subscriptions
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-foreground">
+              {activeSubCount}
+            </p>
+          </Card>
+          <Card className="p-5 border-t-[3px] border-t-red-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Expired Shops
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-destructive">
+              {expiredCount}
+            </p>
+          </Card>
+        </div>
+
+        <Card className="overflow-hidden">
+          <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-foreground">
+                Plans &amp; Subscriptions
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Assign Free Forever, 1-Month Free Trial, Monthly (+30d), or Yearly (+365d) plans to any shop.
+              </p>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                className="pl-9 h-9"
+                placeholder="Search shop..."
+                value={tenantSearch}
+                onChange={(e) => setTenantSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {loadingTenants ? (
+            <div className="p-5 space-y-3">
+              <Skeleton className="h-14 rounded-xl" />
+              <Skeleton className="h-14 rounded-xl" />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border bg-secondary/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-3">Shop</th>
+                    <th className="px-4 py-3">Current Plan</th>
+                    <th className="px-4 py-3">Billing &amp; Expiry</th>
+                    <th className="px-4 py-3 text-right">Quick Assign</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {tenants.map((t: any) => (
+                    <tr key={t.id} className="hover:bg-accent/40">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-foreground">{t.name}</p>
+                        <p className="text-xs text-muted-foreground">{t.phone}</p>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={t.plan === 'ENTERPRISE' ? 'info' : t.plan === 'PRO' ? 'success' : 'neutral'}>
+                          {t.plan}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs">
+                        {t.billingCycle === 'FREE_FOREVER' ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300">
+                            Free Forever (Never Expires)
+                          </span>
+                        ) : t.isSubscriptionExpired ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 dark:bg-red-950/60 px-2.5 py-0.5 font-semibold text-destructive">
+                            Expired ({t.subscriptionExpiresAt?.slice(0, 10)})
+                          </span>
+                        ) : t.subscriptionExpiresAt ? (
+                          <div>
+                            <p className="font-semibold text-foreground">
+                              {t.billingCycle === 'YEARLY'
+                                ? 'Yearly'
+                                : t.billingCycle === 'MONTHLY'
+                                ? 'Monthly'
+                                : '1-Month Trial'}{' '}
+                              • {t.daysRemaining}d left
+                            </p>
+                            <p className="text-muted-foreground">
+                              Expires {t.subscriptionExpiresAt.slice(0, 10)}
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">No expiry set</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2.5 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                            disabled={savingPlan}
+                            onClick={() => assignQuickPlan(t, 'FREE', 'FREE_FOREVER')}
+                          >
+                            Free Forever
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2.5 text-xs"
+                            disabled={savingPlan}
+                            onClick={() => assignQuickPlan(t, 'FREE', 'TRIAL_1M')}
+                          >
+                            1M Trial
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2.5 text-xs border-blue-200 text-blue-700 hover:bg-blue-50"
+                            disabled={savingPlan}
+                            onClick={() => assignQuickPlan(t, 'PRO', 'MONTHLY')}
+                          >
+                            +1 Month
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="h-8 px-2.5 text-xs"
+                            disabled={savingPlan}
+                            onClick={() => assignQuickPlan(t, 'ENTERPRISE', 'YEARLY')}
+                          >
+                            +1 Year
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+    );
+  }
+
+  // ==================== SECTION: SUPERADMIN SETTINGS ====================
+  if (section === 'settings') {
+    const handleChangeMyPassword = async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (myPassForm.newPassword.length < 8) {
+        toast.error('New password must be at least 8 characters.');
+        return;
+      }
+      if (myPassForm.newPassword !== myPassForm.confirmPassword) {
+        toast.error('New password and confirmation do not match.');
+        return;
+      }
+      try {
+        await changeMyPassword({
+          currentPassword: myPassForm.currentPassword,
+          newPassword: myPassForm.newPassword,
+        }).unwrap();
+        toast.success('Superadmin password updated successfully!');
+        setMyPassForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      } catch (err: any) {
+        toast.error(err?.data?.error?.message || 'Current password is incorrect.');
+      }
+    };
+
+    return (
+      <div className="max-w-lg space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <KeyRound className="h-5 w-5 text-primary" />
+              Change Superadmin Password
+            </CardTitle>
+            <CardDescription>
+              First enter your current password, then choose your new Superadmin password.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleChangeMyPassword} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="sa-curr-pass">Current Password (Kii Hore) *</Label>
+                <Input
+                  id="sa-curr-pass"
+                  type="password"
+                  placeholder="Enter current password"
+                  value={myPassForm.currentPassword}
+                  onChange={(e) =>
+                    setMyPassForm({ ...myPassForm, currentPassword: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sa-new-pass">New Password (Cusub — min 8 chars) *</Label>
+                <Input
+                  id="sa-new-pass"
+                  type="password"
+                  minLength={8}
+                  placeholder="Enter new password"
+                  value={myPassForm.newPassword}
+                  onChange={(e) => setMyPassForm({ ...myPassForm, newPassword: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sa-confirm-pass">Confirm New Password *</Label>
+                <Input
+                  id="sa-confirm-pass"
+                  type="password"
+                  minLength={8}
+                  placeholder="Re-enter new password"
+                  value={myPassForm.confirmPassword}
+                  onChange={(e) =>
+                    setMyPassForm({ ...myPassForm, confirmPassword: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={changingMyPass} className="w-full">
+                {changingMyPass ? 'Updating Password...' : 'Update Superadmin Password'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   // ==================== SECTION: TENANTS & BUSINESSES (DEFAULT) ====================
   const tenantsData = tenantsRes?.data;
   const tenants = tenantsData?.tenants ?? [];
@@ -1374,6 +1663,22 @@ export function SuperadminPage({
                         <Button
                           size="sm"
                           variant="outline"
+                          className="h-8 px-2.5 text-xs border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+                          onClick={() => {
+                            setPlanTarget(t);
+                            setPlanForm({
+                              plan: t.plan || 'PRO',
+                              billingCycle: t.billingCycle || 'MONTHLY',
+                              extendFromCurrent: true,
+                            });
+                          }}
+                        >
+                          <CreditCard className="h-3.5 w-3.5" />
+                          Plan
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           className="h-8 px-2.5 text-xs border-emerald-200 bg-emerald-50/50 text-emerald-700 hover:bg-emerald-100/70 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
                           onClick={() => openFeaturesModal(t)}
                         >
@@ -1554,6 +1859,93 @@ export function SuperadminPage({
               </Button>
               <Button type="submit" disabled={creatingTenant}>
                 {creatingTenant ? 'Creating...' : 'Create Business'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Assign Plan & Subscription */}
+      <Dialog open={Boolean(planTarget)} onOpenChange={(v) => !v && setPlanTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Assign Plan — {planTarget?.name}</DialogTitle>
+            <DialogDescription>
+              Choose the plan tier and billing duration. Free Forever never expires.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!planTarget) return;
+              try {
+                await updateTenantPlan({
+                  id: planTarget.id,
+                  plan: planForm.plan,
+                  billingCycle: planForm.billingCycle,
+                  extendFromCurrent: planForm.extendFromCurrent,
+                }).unwrap();
+                toast.success(`Plan updated for ${planTarget.name}.`);
+                setPlanTarget(null);
+              } catch (err: any) {
+                toast.error(err?.data?.error?.message || 'Failed to assign plan.');
+              }
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label>Plan Tier</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['FREE', 'PRO', 'ENTERPRISE'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPlanForm({ ...planForm, plan: p })}
+                    className={`rounded-xl border py-2 text-xs font-bold transition-colors ${
+                      planForm.plan === p
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-border bg-secondary/50 text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Duration / Billing Cycle</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['FREE_FOREVER', 'Free Forever (Abad)'],
+                    ['TRIAL_1M', '1-Month Free Trial'],
+                    ['MONTHLY', 'Monthly (+30 Days)'],
+                    ['YEARLY', 'Yearly (+1 Year)'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setPlanForm({ ...planForm, billingCycle: val })}
+                    className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition-colors ${
+                      planForm.billingCycle === val
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-card text-foreground hover:bg-accent/50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setPlanTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={savingPlan}>
+                {savingPlan ? 'Saving...' : 'Save Plan'}
               </Button>
             </DialogFooter>
           </form>

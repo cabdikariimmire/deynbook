@@ -2,6 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export type BusinessStatus = 'ACTIVE' | 'SUSPENDED';
 export type BusinessPlan = 'FREE' | 'PRO' | 'ENTERPRISE';
+export type BillingCycle = 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
 
 export const ALL_TENANT_MODULES = [
   'dashboard',
@@ -31,6 +32,8 @@ export interface IBusiness extends Document {
   defaultLanguage: 'so' | 'en';
   status: BusinessStatus;
   plan: BusinessPlan;
+  billingCycle: BillingCycle;
+  subscriptionExpiresAt?: Date | null;
   brandPrimaryColor: string;
   brandSecondaryColor: string;
   enabledModules: TenantModuleKey[];
@@ -76,6 +79,12 @@ const businessSchema = new Schema<IBusiness>(
     defaultLanguage: { type: String, enum: ['so', 'en'], default: 'so' },
     status: { type: String, enum: ['ACTIVE', 'SUSPENDED'], default: 'ACTIVE', index: true },
     plan: { type: String, enum: ['FREE', 'PRO', 'ENTERPRISE'], default: 'PRO' },
+    billingCycle: {
+      type: String,
+      enum: ['FREE_FOREVER', 'TRIAL_1M', 'MONTHLY', 'YEARLY'],
+      default: 'TRIAL_1M',
+    },
+    subscriptionExpiresAt: { type: Date, default: null },
     brandPrimaryColor: { type: String, trim: true, default: '#059669' },
     brandSecondaryColor: { type: String, trim: true, default: '#0F172A' },
     enabledModules: {

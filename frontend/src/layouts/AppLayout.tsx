@@ -69,9 +69,11 @@ const SUPERADMIN_NAV_GROUPS: NavGroup[] = [
     labelKey: 'PLATFORM SUPERADMIN',
     items: [
       { to: '/superadmin', labelKey: 'Businesses & Tenants', icon: Building2 },
+      { to: '/superadmin/plans', labelKey: 'Plans & Billing', icon: CreditCard },
       { to: '/superadmin/whatsapp', labelKey: 'WhatsApp QR Gateway', icon: QrCode },
       { to: '/superadmin/users', labelKey: 'Platform Users', icon: Users },
       { to: '/superadmin/audit-logs', labelKey: 'Audit Logs', icon: Activity },
+      { to: '/superadmin/settings', labelKey: 'Settings', icon: Settings },
     ],
   },
 ];
@@ -114,9 +116,11 @@ const ROUTE_TITLES: Record<string, string> = {
   '/settings': 'nav.settings',
   '/profile': 'nav.profile',
   '/superadmin': 'Businesses & Tenants',
+  '/superadmin/plans': 'Plans & Billing',
   '/superadmin/whatsapp': 'WhatsApp QR Gateway',
   '/superadmin/users': 'Platform Users',
   '/superadmin/audit-logs': 'Audit Logs',
+  '/superadmin/settings': 'Superadmin Settings',
 };
 
 export function AppLayout() {
@@ -635,9 +639,45 @@ export function AppLayout() {
           </div>
         </header>
 
+        {/* Subscription Expiring Soon Banner (Tenants only) */}
+        {!isSuperadmin &&
+          business &&
+          business.billingCycle !== 'FREE_FOREVER' &&
+          !business.isSubscriptionExpired &&
+          typeof business.daysRemaining === 'number' &&
+          business.daysRemaining <= 5 && (
+            <div className="bg-amber-500 text-white px-3 py-1.5 text-xs font-semibold flex items-center justify-center gap-2 no-print">
+              <span>
+                Rukunka tukaankaagu wuxuu dhacayaa {business.daysRemaining} maalmood kaddib — fadlan la xiriir maamulka DeynBook si laguu cusboonaysiiyo.
+              </span>
+            </div>
+          )}
+
         {/* Page Main Container */}
         <main className="flex-1 px-3 py-4 sm:p-5 lg:p-6 max-w-[1600px] w-full mx-auto min-w-0">
-          <Outlet />
+          {!isSuperadmin && business?.isSubscriptionExpired && business.billingCycle !== 'FREE_FOREVER' ? (
+            <div className="min-h-[60vh] flex items-center justify-center p-4">
+              <div className="max-w-md w-full rounded-2xl border border-red-200 dark:border-red-900 bg-card p-6 text-center space-y-4 shadow-elevated">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-950/60 text-destructive">
+                  <CreditCard className="h-6 w-6" />
+                </div>
+                <div className="space-y-1">
+                  <h2 className="font-heading text-lg font-bold text-foreground">
+                    Rukunkaagu Wuu Dhacay
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    Muddadii rukunka tukaanka <strong>{business.name}</strong> way dhammaatay. Xogtaadu waa mid ammaan ah — fadlan la xiriir maamulka DeynBook si laguu cusboonaysiiyo (Bille ama Sanadle).
+                  </p>
+                </div>
+                <Button variant="outline" className="w-full" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4" />
+                  {t('nav.logout')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
 

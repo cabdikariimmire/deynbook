@@ -78,7 +78,36 @@ export function serializeUser(user: IUser | (Omit<IUser, 'passwordHash'> & { _id
   };
 }
 
+export function computeSubscriptionMeta(business: {
+  billingCycle?: string;
+  subscriptionExpiresAt?: Date | string | null;
+}) {
+  const billingCycle = (business.billingCycle || 'TRIAL_1M') as
+    | 'FREE_FOREVER'
+    | 'TRIAL_1M'
+    | 'MONTHLY'
+    | 'YEARLY';
+  const rawExp = business.subscriptionExpiresAt ? new Date(business.subscriptionExpiresAt) : null;
+  if (billingCycle === 'FREE_FOREVER' || !rawExp) {
+    return {
+      billingCycle,
+      subscriptionExpiresAt: null,
+      isSubscriptionExpired: false,
+      daysRemaining: null as number | null,
+    };
+  }
+  const diffMs = rawExp.getTime() - Date.now();
+  const daysRemaining = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+  return {
+    billingCycle,
+    subscriptionExpiresAt: rawExp.toISOString(),
+    isSubscriptionExpired: diffMs <= 0,
+    daysRemaining: Math.max(0, daysRemaining),
+  };
+}
+
 export function serializeBusiness(business: IBusiness | any) {
+  const sub = computeSubscriptionMeta(business);
   return {
     id: business._id.toString(),
     name: business.name,
@@ -92,6 +121,10 @@ export function serializeBusiness(business: IBusiness | any) {
     defaultLanguage: business.defaultLanguage,
     status: business.status ?? 'ACTIVE',
     plan: business.plan ?? 'PRO',
+    billingCycle: sub.billingCycle,
+    subscriptionExpiresAt: sub.subscriptionExpiresAt,
+    isSubscriptionExpired: sub.isSubscriptionExpired,
+    daysRemaining: sub.daysRemaining,
     brandPrimaryColor: business.brandPrimaryColor ?? '#059669',
     brandSecondaryColor: business.brandSecondaryColor ?? '#0F172A',
     enabledModules:
