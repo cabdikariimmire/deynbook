@@ -241,6 +241,14 @@ export const deynbookApi = createApi({
       }),
       invalidatesTags: ['Debt', 'Customer', 'CustomerLedger', 'Dashboard', 'Transaction', 'Report', 'Notification', 'ActivityLog'],
     }),
+    updateDebt: builder.mutation<ApiEnvelope<any>, { id: string; body: Record<string, unknown> }>({
+      query: ({ id, body }) => ({
+        url: `/debts/${id}`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['Debt', 'Customer', 'CustomerLedger', 'Dashboard', 'Transaction', 'Report', 'Notification', 'ActivityLog'],
+    }),
 
     // Payments
     getPayments: builder.query<ApiEnvelope<PaymentItem[]>, Record<string, unknown>>({
@@ -550,6 +558,7 @@ export const {
   useGetDebtsQuery,
   useGetDebtByIdQuery,
   useCreateDebtMutation,
+  useUpdateDebtMutation,
   useGetPaymentsQuery,
   useGetPaymentByIdQuery,
   useRecordPaymentMutation,

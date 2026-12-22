@@ -1,12 +1,16 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { Business, Debt, PaymentAllocation } from '../models/index.js';
-import { authenticate } from '../middleware/auth.js';
+import mongoose from 'mongoose';
+import { z } from 'zod';
+import { Business, Customer, Debt, PaymentAllocation } from '../models/index.js';
+import { authenticate, authorize } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { createDebtSchema } from '../validators/schemas.js';
 import { createDebt } from '../services/financialService.js';
 import { getPermittedCustomerIds } from '../services/customerScopeService.js';
+import { logActivity } from '../services/activityService.js';
 import { buildPaginationMeta, sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/AppError.js';
+import { formatMinorUnits } from '../utils/money.js';
 import {
   computeDaysOverdue,
   endOfLocalDayUtc,
@@ -222,5 +226,114 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
     next(err);
   }
 });
+
+const updateDebtSchema = z.object({
+  amountMinor: z.number().int().positive('Amount must be greater than 0').optional(),
+  description: z.string().trim().min(2, 'Description is required').max(1000).optional(),
+  category: z.enum(['CASH_LOAN', 'PRODUCT_PURCHASE', 'SERVICE', 'OTHER']).optional(),
+  dueDate: z.string().nullable().optional(),
+  notes: z.string().trim().max(500).optional(),
+});
+
+router.patch(
+  '/:id',
+  authorize('OWNER', 'MANAGER'),
+  validateBody(updateDebtSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    const session = await mongoose.startSession();
+    try {
+      let updatedDebt: any;
+      let oldAmount = 0;
+      let oldDescription = '';
+
+      await session.withTransaction(async () => {
+        const business = await Business.findById(req.user!.businessId).session(session);
+        if (!business) throw new AppError(404, 'BUSINESS_NOT_FOUND', 'Business not found.');
+
+        const debt = await Debt.findOne({
+          _id: req.params.id,
+          businessId: req.user!.businessId,
+        }).session(session);
+
+        if (!debt) throw new AppError(404, 'DEBT_NOT_FOUND', 'Debt not found.');
+        if (debt.isReversed) {
+          throw new AppError(400, 'DEBT_REVERSED', 'Cannot edit a reversed debt.');
+        }
+
+        oldAmount = debt.originalAmountMinor;
+        oldDescription = debt.description;
+
+        if (req.body.amountMinor !== undefined && req.body.amountMinor !== debt.originalAmountMinor) {
+          const allocated = debt.allocatedAmountMinor;
+          if (req.body.amountMinor < allocated) {
+            throw new AppError(
+              400,
+              'AMOUNT_BELOW_ALLOCATED',
+              `Cannot set debt below ${formatMinorUnits(allocated, business.currency, business.minorUnitDigits)} already paid against it.`
+            );
+          }
+
+          const delta = req.body.amountMinor - debt.originalAmountMinor;
+          debt.originalAmountMinor = req.body.amountMinor;
+          debt.remainingAmountMinor = req.body.amountMinor - allocated;
+          debt.paymentStatus =
+            debt.remainingAmountMinor === 0
+              ? 'PAID'
+              : allocated > 0
+              ? 'PARTIAL'
+              : 'UNPAID';
+
+          const customer = await Customer.findOne({
+            _id: debt.customerId,
+            businessId: req.user!.businessId,
+          }).session(session);
+
+          if (customer) {
+            customer.totalDebtMinor = Math.max(0, customer.totalDebtMinor + delta);
+            customer.outstandingBalanceMinor = Math.max(
+              0,
+              customer.totalDebtMinor - customer.totalPaidMinor
+            );
+            await customer.save({ session });
+          }
+        }
+
+        if (req.body.description !== undefined) debt.description = req.body.description;
+        if (req.body.category !== undefined) debt.category = req.body.category;
+        if (req.body.notes !== undefined) debt.notes = req.body.notes;
+        if (req.body.dueDate !== undefined) {
+          const cleanDue = req.body.dueDate ? req.body.dueDate.trim() : '';
+          debt.dueDateLocal = cleanDue || undefined;
+          debt.dueDate = cleanDue ? endOfLocalDayUtc(cleanDue, business.timezone) : undefined;
+        }
+
+        await debt.save({ session });
+        updatedDebt = debt;
+      });
+
+      await logActivity({
+        user: req.user!,
+        action: 'DEBT_EDITED',
+        entityType: 'Debt',
+        entityId: updatedDebt._id,
+        description: `Edited debt ${updatedDebt.debtCode}: ${oldAmount} -> ${updatedDebt.originalAmountMinor} minor units (${oldDescription} -> ${updatedDebt.description})`,
+        ipAddress: req.ip,
+      });
+
+      return sendSuccess(res, {
+        id: updatedDebt._id.toString(),
+        debtCode: updatedDebt.debtCode,
+        originalAmountMinor: updatedDebt.originalAmountMinor,
+        remainingAmountMinor: updatedDebt.remainingAmountMinor,
+        description: updatedDebt.description,
+        paymentStatus: updatedDebt.paymentStatus,
+      });
+    } catch (err) {
+      next(err);
+    } finally {
+      await session.endSession();
+    }
+  }
+);
 
 export default router;

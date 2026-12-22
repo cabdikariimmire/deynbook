@@ -16,8 +16,19 @@ import {
   Printer,
   RotateCcw,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input, Textarea } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress, Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -33,8 +44,9 @@ import {
   useGetDebtsQuery,
   useGetMeQuery,
   useGetPaymentsQuery,
+  useUpdateDebtMutation,
 } from '@/services/api';
-import { formatMoney } from '@/utils/money';
+import { formatMoney, minorToInputString, parseMoneyInputToMinor } from '@/utils/money';
 
 /**
  * Splits multi-item descriptions like:
@@ -101,7 +113,18 @@ export function CustomerProfilePage() {
   );
   const { data: ledgerRes } = useGetCustomerLedgerQuery({ id }, { skip: !id });
 
+  const [updateDebt, { isLoading: savingDebtEdit }] = useUpdateDebtMutation();
+  const canEditDebt = user?.role === 'OWNER' || user?.role === 'MANAGER';
+
   const [editOpen, setEditOpen] = useState(false);
+  const [editDebtTarget, setEditDebtTarget] = useState<{
+    id: string;
+    code: string;
+    description: string;
+    amountInput: string;
+    dueDate: string;
+    notes: string;
+  } | null>(null);
   const [debtOpen, setDebtOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [waOpen, setWaOpen] = useState(false);
@@ -127,6 +150,52 @@ export function CustomerProfilePage() {
       .filter((p) => !p.isReversed && new Date(p.paidAt).toISOString().slice(0, 7) === currentMonthKey)
       .reduce((sum, p) => sum + p.amountMinor, 0);
   }, [payments, currentMonthKey]);
+
+  const debtByCode = useMemo(() => {
+    const m = new Map<string, (typeof debts)[number]>();
+    for (const d of debts) m.set(d.debtCode, d);
+    return m;
+  }, [debts]);
+
+  const openEditDebt = (d: (typeof debts)[number]) => {
+    setEditDebtTarget({
+      id: d.id,
+      code: d.debtCode,
+      description: d.description,
+      amountInput: minorToInputString(d.originalAmountMinor, minorDigits),
+      dueDate: d.dueDateLocal || '',
+      notes: d.notes || '',
+    });
+  };
+
+  const handleSaveDebtEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editDebtTarget) return;
+    const amountMinor = parseMoneyInputToMinor(editDebtTarget.amountInput, minorDigits) ?? 0;
+    if (amountMinor <= 0) {
+      toast.error('Geli lacag ka weyn 0.');
+      return;
+    }
+    if (editDebtTarget.description.trim().length < 2) {
+      toast.error('Geli sharraxaadda alaabta.');
+      return;
+    }
+    try {
+      await updateDebt({
+        id: editDebtTarget.id,
+        body: {
+          amountMinor,
+          description: editDebtTarget.description.trim(),
+          dueDate: editDebtTarget.dueDate || null,
+          notes: editDebtTarget.notes.trim(),
+        },
+      }).unwrap();
+      toast.success(`Deynta ${editDebtTarget.code} waa la cusboonaysiiyay.`);
+      setEditDebtTarget(null);
+    } catch (err: any) {
+      toast.error(err?.data?.error?.message || 'Wax ka beddelidda deynta way fashilantay.');
+    }
+  };
 
   // Group ledger entries by month (YYYY-MM), newest month on TOP so current month is always first!
   const monthlyLedgerGroups = useMemo(() => {
@@ -446,9 +515,20 @@ export function CustomerProfilePage() {
                               {d.isOverdue && <StatusBadge status="OVERDUE" />}
                             </div>
                           </td>
-                          {user?.role === 'OWNER' && (
-                            <td className="px-4 py-3 text-right">
+                          {canEditDebt && (
+                            <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
                               {!d.isReversed && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-primary"
+                                  onClick={() => openEditDebt(d)}
+                                >
+                                  <Edit className="h-3.5 w-3.5" />
+                                  {t('actions.edit')}
+                                </Button>
+                              )}
+                              {user?.role === 'OWNER' && !d.isReversed && (
                                 <Button
                                   variant="ghost"
                                   size="sm"
@@ -514,28 +594,41 @@ export function CustomerProfilePage() {
                             </strong>
                           </span>
                         </div>
-                        {user?.role === 'OWNER' && !d.isReversed && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 px-2 text-xs text-destructive"
-                            onClick={() =>
-                              setReversalTarget({
-                                type: 'DEBT',
-                                id: d.id,
-                                code: d.debtCode,
-                                amountLabel: formatMoney(
-                                  d.originalAmountMinor,
-                                  currency,
-                                  minorDigits
-                                ),
-                              })
-                            }
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                            {t('actions.reverse')}
-                          </Button>
-                        )}
+                        <div className="flex items-center gap-1">
+                          {canEditDebt && !d.isReversed && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs text-primary"
+                              onClick={() => openEditDebt(d)}
+                            >
+                              <Edit className="h-3 w-3" />
+                              {t('actions.edit')}
+                            </Button>
+                          )}
+                          {user?.role === 'OWNER' && !d.isReversed && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs text-destructive"
+                              onClick={() =>
+                                setReversalTarget({
+                                  type: 'DEBT',
+                                  id: d.id,
+                                  code: d.debtCode,
+                                  amountLabel: formatMoney(
+                                    d.originalAmountMinor,
+                                    currency,
+                                    minorDigits
+                                  ),
+                                })
+                              }
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              {t('actions.reverse')}
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -778,6 +871,7 @@ export function CustomerProfilePage() {
                           <div className="divide-y divide-border">
                             {group.entries.map((entry) => {
                               const isDebit = entry.debitMinor > 0;
+                              const matchedDebt = isDebit ? debtByCode.get(entry.code) : undefined;
                               return (
                                 <div key={entry.id} className="p-3.5 space-y-2.5">
                                   <div className="flex items-center justify-between gap-2">
@@ -789,17 +883,29 @@ export function CustomerProfilePage() {
                                         {entry.localDate}
                                       </span>
                                     </div>
-                                    <span
-                                      className={`text-sm font-bold tabular-nums shrink-0 ${
-                                        isDebit
-                                          ? 'text-amber-600 dark:text-amber-400'
-                                          : 'text-emerald-600 dark:text-emerald-400'
-                                      }`}
-                                    >
-                                      {isDebit
-                                        ? `+${formatMoney(entry.debitMinor, currency, minorDigits)}`
-                                        : `-${formatMoney(entry.creditMinor, currency, minorDigits)}`}
-                                    </span>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <span
+                                        className={`text-sm font-bold tabular-nums ${
+                                          isDebit
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-emerald-600 dark:text-emerald-400'
+                                        }`}
+                                      >
+                                        {isDebit
+                                          ? `+${formatMoney(entry.debitMinor, currency, minorDigits)}`
+                                          : `-${formatMoney(entry.creditMinor, currency, minorDigits)}`}
+                                      </span>
+                                      {canEditDebt && matchedDebt && !matchedDebt.isReversed && (
+                                        <button
+                                          type="button"
+                                          onClick={() => openEditDebt(matchedDebt)}
+                                          aria-label="Edit debt"
+                                          className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-primary transition-colors"
+                                        >
+                                          <Edit className="h-3.5 w-3.5" />
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
 
                                   <ItemizedDescription description={entry.description} />
@@ -871,6 +977,72 @@ export function CustomerProfilePage() {
         onOpenChange={(v) => !v && setReversalTarget(null)}
         target={reversalTarget}
       />
+
+      {/* Edit Debt Dialog */}
+      <Dialog open={Boolean(editDebtTarget)} onOpenChange={(v) => !v && setEditDebtTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Wax ka beddel Deynta — {editDebtTarget?.code}</DialogTitle>
+            <DialogDescription>
+              Hagaaji lacagta ama sharraxaadda alaabta; haraaga macmiilka si toos ah ayuu isu beddelayaa.
+            </DialogDescription>
+          </DialogHeader>
+          {editDebtTarget && (
+            <form onSubmit={handleSaveDebtEdit} className="space-y-3.5">
+              <div className="space-y-1">
+                <Label>Lacagta ({currency}) *</Label>
+                <Input
+                  inputMode="decimal"
+                  value={editDebtTarget.amountInput}
+                  onChange={(e) =>
+                    setEditDebtTarget({ ...editDebtTarget, amountInput: e.target.value })
+                  }
+                  className="tabular-nums font-bold"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Alaabta / Sharraxaadda *</Label>
+                <Textarea
+                  rows={3}
+                  value={editDebtTarget.description}
+                  onChange={(e) =>
+                    setEditDebtTarget({ ...editDebtTarget, description: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Xilliga Bixinta (Optional)</Label>
+                <Input
+                  type="date"
+                  value={editDebtTarget.dueDate}
+                  onChange={(e) =>
+                    setEditDebtTarget({ ...editDebtTarget, dueDate: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Faallo (Notes)</Label>
+                <Input
+                  value={editDebtTarget.notes}
+                  onChange={(e) =>
+                    setEditDebtTarget({ ...editDebtTarget, notes: e.target.value })
+                  }
+                />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setEditDebtTarget(null)}>
+                  {t('actions.cancel')}
+                </Button>
+                <Button type="submit" disabled={savingDebtEdit}>
+                  {savingDebtEdit ? 'Waa la kaydinayaa...' : t('actions.save')}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
