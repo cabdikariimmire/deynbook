@@ -84,8 +84,8 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/customers', labelKey: 'nav.customers', icon: Users, moduleKey: 'customers' },
       { to: '/debts', labelKey: 'nav.debts', icon: BookOpen, moduleKey: 'debts' },
       { to: '/payments', labelKey: 'nav.payments', icon: CreditCard, moduleKey: 'payments' },
-      { to: '/products', labelKey: 'nav.products', icon: Package },
-      { to: '/stored-goods', labelKey: 'nav.storedGoods', icon: Archive },
+      { to: '/products', labelKey: 'nav.products', icon: Package, moduleKey: 'products' },
+      { to: '/stored-goods', labelKey: 'nav.storedGoods', icon: Archive, moduleKey: 'stored_goods' },
     ],
   },
   {
@@ -642,100 +642,155 @@ export function AppLayout() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile Navigation"
-        className={cn(
-          'lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-card/95 backdrop-blur-md border-t border-border px-1 no-print',
-          isSuperadmin ? 'flex items-center justify-around' : 'grid grid-cols-6 items-center'
-        )}
-      >
-        <NavLink
-          to={isSuperadmin ? '/superadmin' : '/'}
-          end
-          className={({ isActive }) =>
-            cn(
-              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-              isActive ? 'text-primary' : 'text-muted-foreground'
-            )
-          }
-        >
-          <Home className="h-[19px] w-[19px]" />
-          <span className="truncate max-w-full">{isSuperadmin ? t('nav.home') : 'Hore'}</span>
-        </NavLink>
-        <NavLink
-          to={isSuperadmin ? '/superadmin/whatsapp' : '/customers'}
-          className={({ isActive }) =>
-            cn(
-              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-              isActive ? 'text-primary' : 'text-muted-foreground'
-            )
-          }
-        >
-          {isSuperadmin ? <QrCode className="h-[19px] w-[19px]" /> : <Users className="h-[19px] w-[19px]" />}
-          <span className="truncate max-w-full">{isSuperadmin ? 'WhatsApp' : 'Macaamiil'}</span>
-        </NavLink>
-        {!isSuperadmin && (
-          <NavLink
-            to="/stored-goods"
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-                isActive ? 'text-primary' : 'text-muted-foreground'
-              )
-            }
-          >
-            <Archive className="h-[19px] w-[19px]" />
-            <span className="truncate max-w-full">{t('nav.storedGoods')}</span>
-          </NavLink>
-        )}
-        {!isSuperadmin && (
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setQuickAddMenuOpen((v) => !v)}
-              aria-label={t('nav.add')}
-              className="-mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+      {(() => {
+        const enabled = business?.enabledModules;
+        const hasMod = (key: string) =>
+          !enabled || enabled.length === 0 || enabled.includes(key);
+
+        if (isSuperadmin) {
+          return (
+            <nav
+              aria-label="Mobile Navigation"
+              className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-card/95 backdrop-blur-md border-t border-border px-1 flex items-center justify-around no-print"
             >
-              <Plus className="h-5 w-5" />
-            </button>
-          </div>
-        )}
-        <NavLink
-          to={isSuperadmin ? '/superadmin/users' : '/products'}
-          className={({ isActive }) =>
-            cn(
-              'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-              isActive ? 'text-primary' : 'text-muted-foreground'
-            )
-          }
-        >
-          {isSuperadmin ? <Users className="h-[19px] w-[19px]" /> : <Package className="h-[19px] w-[19px]" />}
-          <span className="truncate max-w-full">{isSuperadmin ? 'Users' : t('nav.products')}</span>
-        </NavLink>
-        {isSuperadmin ? (
-          <button
-            type="button"
-            onClick={() => setMobileMoreOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-muted-foreground"
+              <NavLink
+                to="/superadmin"
+                end
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <Home className="h-[19px] w-[19px]" />
+                <span>{t('nav.home')}</span>
+              </NavLink>
+              <NavLink
+                to="/superadmin/whatsapp"
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <QrCode className="h-[19px] w-[19px]" />
+                <span>WhatsApp</span>
+              </NavLink>
+              <NavLink
+                to="/superadmin/users"
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <Users className="h-[19px] w-[19px]" />
+                <span>Users</span>
+              </NavLink>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(true)}
+                className="flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-muted-foreground"
+              >
+                <Menu className="h-[19px] w-[19px]" />
+                <span>{t('nav.more')}</span>
+              </button>
+            </nav>
+          );
+        }
+
+        const showStoredGoods = hasMod('stored_goods');
+        const showProducts = hasMod('products');
+        const showReports = hasMod('reports') && (user?.role === 'OWNER' || user?.role === 'MANAGER');
+
+        return (
+          <nav
+            aria-label="Mobile Navigation"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-card/95 backdrop-blur-md border-t border-border px-1 flex items-center justify-around no-print"
           >
-            <Menu className="h-[19px] w-[19px]" />
-            <span>{t('nav.more')}</span>
-          </button>
-        ) : (
-          <NavLink
-            to="/reports"
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-                isActive ? 'text-primary' : 'text-muted-foreground'
-              )
-            }
-          >
-            <BarChart3 className="h-[19px] w-[19px]" />
-            <span className="truncate max-w-full">Warbixin</span>
-          </NavLink>
-        )}
-      </nav>
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                cn(
+                  'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium min-w-0',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                )
+              }
+            >
+              <Home className="h-[19px] w-[19px]" />
+              <span className="truncate max-w-full">{t('nav.homeShort')}</span>
+            </NavLink>
+            <NavLink
+              to="/customers"
+              className={({ isActive }) =>
+                cn(
+                  'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium min-w-0',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                )
+              }
+            >
+              <Users className="h-[19px] w-[19px]" />
+              <span className="truncate max-w-full">{t('nav.customersShort')}</span>
+            </NavLink>
+            {showStoredGoods && (
+              <NavLink
+                to="/stored-goods"
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium min-w-0',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <Archive className="h-[19px] w-[19px]" />
+                <span className="truncate max-w-full">{t('nav.storedGoods')}</span>
+              </NavLink>
+            )}
+            <div className="flex flex-1 items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setQuickAddMenuOpen((v) => !v)}
+                aria-label={t('nav.add')}
+                className="-mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+              >
+                <Plus className="h-5 w-5" />
+              </button>
+            </div>
+            {showProducts && (
+              <NavLink
+                to="/products"
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium min-w-0',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <Package className="h-[19px] w-[19px]" />
+                <span className="truncate max-w-full">{t('nav.products')}</span>
+              </NavLink>
+            )}
+            {showReports && (
+              <NavLink
+                to="/reports"
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium min-w-0',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )
+                }
+              >
+                <BarChart3 className="h-[19px] w-[19px]" />
+                <span className="truncate max-w-full">{t('nav.reportsShort')}</span>
+              </NavLink>
+            )}
+          </nav>
+        );
+      })()}
 
       {/* Mobile Quick Add Bottom Sheet */}
       {quickAddMenuOpen && (

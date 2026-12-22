@@ -90,7 +90,7 @@ export function CustomersPage() {
     <div className="space-y-5">
       <PageHeader
         title={t('nav.customers')}
-        subtitle="Manage customer credit profiles, balances, and archive status."
+        subtitle={t('customers.subtitle')}
         actions={
           <>
             {canManageStatus && (
@@ -167,8 +167,8 @@ export function CustomersPage() {
             }}
             className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
+            <option value="ACTIVE">{t('customers.active')}</option>
+            <option value="ARCHIVED">{t('customers.archived')}</option>
           </select>
 
           <select
@@ -179,10 +179,10 @@ export function CustomersPage() {
             }}
             className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="HAS_BALANCE">Has Balance</option>
-            <option value="OVERDUE">Overdue</option>
-            <option value="SETTLED">Settled ($0)</option>
+            <option value="ALL">{t('customers.allStatuses')}</option>
+            <option value="HAS_BALANCE">{t('customers.hasBalance')}</option>
+            <option value="OVERDUE">{t('customers.overdue')}</option>
+            <option value="SETTLED">{t('customers.settled')}</option>
           </select>
 
           <select
@@ -195,10 +195,10 @@ export function CustomersPage() {
             }}
             className="col-span-2 lg:col-span-1 h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
           >
-            <option value="outstandingBalanceMinor:desc">Highest Balance First</option>
-            <option value="outstandingBalanceMinor:asc">Lowest Balance First</option>
-            <option value="fullName:asc">Name (A-Z)</option>
-            <option value="createdAt:desc">Newest Added</option>
+            <option value="outstandingBalanceMinor:desc">{t('customers.highestBalance')}</option>
+            <option value="outstandingBalanceMinor:asc">{t('customers.lowestBalance')}</option>
+            <option value="fullName:asc">{t('customers.nameAsc')}</option>
+            <option value="createdAt:desc">{t('customers.newestAdded')}</option>
           </select>
         </div>
       </Card>
@@ -213,8 +213,8 @@ export function CustomersPage() {
       ) : customers.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No customers found"
-          description="Add your first customer or adjust your search and filter criteria."
+          title={t('customers.emptyTitle')}
+          description={t('customers.emptyDesc')}
           action={
             <Button
               size="sm"

@@ -8,6 +8,8 @@ export const ALL_TENANT_MODULES = [
   'customers',
   'debts',
   'payments',
+  'products',
+  'stored_goods',
   'transactions',
   'overdue',
   'reminders',

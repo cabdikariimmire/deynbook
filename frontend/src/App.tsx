@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -33,7 +34,15 @@ function ProtectedRoute({
   children: React.ReactNode;
   roles?: UserRole[];
 }) {
-  const { data, isLoading, isError } = useGetMeQuery();
+  const { data, isLoading, isError, refetch } = useGetMeQuery();
+
+  useEffect(() => {
+    const onFocus = () => {
+      refetch();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refetch]);
 
   if (isLoading) {
     return (

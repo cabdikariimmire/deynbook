@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   BookOpen,
@@ -32,7 +33,54 @@ import {
 } from '@/services/api';
 import { formatMoney } from '@/utils/money';
 
+/**
+ * Splits multi-item descriptions like:
+ * "20kg Sokor cadaan ($20.00), 3Liter Caag salid cadey ($5.50)"
+ * into clean itemized rows so long grocery receipts never squish on mobile.
+ */
+function parseReceiptItems(description: string): Array<{ label: string; price?: string }> {
+  if (!description) return [];
+  const parts = description
+    .split(/,\s*(?=\d|[^,]*\([^)]+\))/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (parts.length <= 1) {
+    return [{ label: description }];
+  }
+
+  return parts.map((part) => {
+    const match = part.match(/^(.*?)\s*\(([^()]+)\)$/);
+    if (match) {
+      return { label: match[1].trim(), price: match[2].trim() };
+    }
+    return { label: part };
+  });
+}
+
+function ItemizedDescription({ description }: { description: string }) {
+  const items = parseReceiptItems(description);
+  if (items.length <= 1) {
+    return <p className="text-sm text-foreground leading-snug">{description}</p>;
+  }
+  return (
+    <div className="rounded-xl bg-secondary/45 divide-y divide-border/60 overflow-hidden">
+      {items.map((item, idx) => (
+        <div key={idx} className="flex items-start justify-between gap-2 px-3 py-1.5 text-xs">
+          <span className="text-foreground leading-snug">{item.label}</span>
+          {item.price && (
+            <span className="shrink-0 font-semibold tabular-nums text-foreground">
+              {item.price}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function CustomerProfilePage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data: meRes } = useGetMeQuery();
   const user = meRes?.data.user;
@@ -40,8 +88,14 @@ export function CustomerProfilePage() {
   const minorDigits = meRes?.data.business?.minorUnitDigits ?? 2;
 
   const { data: customerRes, isLoading } = useGetCustomerByIdQuery(id, { skip: !id });
-  const { data: debtsRes } = useGetDebtsQuery({ customerId: id, includeReversed: 'true', limit: 100 }, { skip: !id });
-  const { data: paymentsRes } = useGetPaymentsQuery({ customerId: id, includeReversed: 'true', limit: 100 }, { skip: !id });
+  const { data: debtsRes } = useGetDebtsQuery(
+    { customerId: id, includeReversed: 'true', limit: 100 },
+    { skip: !id }
+  );
+  const { data: paymentsRes } = useGetPaymentsQuery(
+    { customerId: id, includeReversed: 'true', limit: 100 },
+    { skip: !id }
+  );
   const { data: ledgerRes } = useGetCustomerLedgerQuery({ id }, { skip: !id });
 
   const [editOpen, setEditOpen] = useState(false);
@@ -65,10 +119,10 @@ export function CustomerProfilePage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-32 rounded-2xl" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
         </div>
       </div>
     );
@@ -77,9 +131,9 @@ export function CustomerProfilePage() {
   if (!customer) {
     return (
       <Card className="p-8 text-center">
-        <p className="text-muted-foreground">Customer not found.</p>
+        <p className="text-muted-foreground">{t('profile.notFound')}</p>
         <Button asChild className="mt-4">
-          <Link to="/customers">Back to Customers</Link>
+          <Link to="/customers">{t('profile.backToCustomers')}</Link>
         </Button>
       </Card>
     );
@@ -93,36 +147,36 @@ export function CustomerProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <div className="no-print">
         <Link
           to="/customers"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Customers
+          {t('profile.backToCustomers')}
         </Link>
       </div>
 
       {/* Profile Header */}
-      <Card className="p-5">
+      <Card className="p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-heading text-xl font-bold">
+          <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-heading text-lg sm:text-xl font-bold">
               {initials}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-heading text-xl font-bold text-foreground">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-foreground truncate">
                   {customer.fullName}
                 </h2>
-                <span className="font-mono text-xs rounded-md bg-secondary px-2 py-0.5 text-muted-foreground">
+                <span className="font-mono text-[11px] rounded-md bg-secondary px-2 py-0.5 text-muted-foreground">
                   {customer.customerCode}
                 </span>
                 <StatusBadge status={customer.status} />
                 {(customer.overdueDebtCount ?? 0) > 0 && <StatusBadge status="OVERDUE" />}
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <Phone className="h-3.5 w-3.5" />
                   {customer.phone}
@@ -134,15 +188,18 @@ export function CustomerProfilePage() {
                     {customer.address}
                   </span>
                 )}
-                <span>Registered {new Date(customer.createdAt).toLocaleDateString()}</span>
+                <span>
+                  {t('profile.registered')} {new Date(customer.createdAt).toLocaleDateString()}
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 no-print">
+          {/* Action Buttons — clean 2-col primary + wrap secondary on mobile */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
             <Button size="sm" variant="outline" onClick={() => setDebtOpen(true)}>
               <BookOpen className="h-4 w-4" />
-              Add New Debt
+              {t('actions.addDebt')}
             </Button>
             <Button
               size="sm"
@@ -150,15 +207,15 @@ export function CustomerProfilePage() {
               disabled={customer.outstandingBalanceMinor <= 0}
             >
               <CreditCard className="h-4 w-4" />
-              Record Payment
+              {t('actions.recordPayment')}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setWaOpen(true)}>
               <MessageSquare className="h-4 w-4 text-primary" />
-              WhatsApp
+              {t('actions.whatsappReminder')}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
               <Edit className="h-4 w-4" />
-              Edit
+              {t('actions.edit')}
             </Button>
             <Button size="sm" variant="outline" asChild>
               <a
@@ -167,304 +224,504 @@ export function CustomerProfilePage() {
                 rel="noreferrer"
               >
                 <Download className="h-4 w-4" />
-                PDF Statement
+                {t('actions.downloadStatement')}
               </a>
             </Button>
             <Button size="sm" variant="outline" onClick={() => window.print()}>
               <Printer className="h-4 w-4" />
-              Print
+              {t('actions.print')}
             </Button>
           </div>
         </div>
       </Card>
 
-      {/* Financial Summary Cards + Payment Progress */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Total Debt Issued
-          </p>
-          <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-foreground">
-            {formatMoney(customer.totalDebtMinor, currency, minorDigits)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {customer.activeDebtCount ?? 0} active debt record(s)
-          </p>
-        </Card>
+      {/* 3 KPI Summary Cards in 1 Row on Mobile & Desktop */}
+      <div className="space-y-2">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-blue-500">
+            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
+              {t('profile.totalDebt')}
+            </p>
+            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
+              {formatMoney(customer.totalDebtMinor, currency, minorDigits)}
+            </p>
+          </Card>
 
-        <Card className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Total Paid
-          </p>
-          <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {formatMoney(customer.totalPaidMinor, currency, minorDigits)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {customer.activePaymentCount ?? 0} valid payment(s)
-          </p>
-        </Card>
+          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-emerald-500">
+            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
+              {t('profile.totalPaid')}
+            </p>
+            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
+              {formatMoney(customer.totalPaidMinor, currency, minorDigits)}
+            </p>
+          </Card>
 
-        <Card className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Remaining Balance
-          </p>
-          <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-foreground">
-            {formatMoney(customer.outstandingBalanceMinor, currency, minorDigits)}
-          </p>
-          <div className="mt-2.5 space-y-1">
-            <div className="flex justify-between text-[11px] text-muted-foreground">
-              <span>Repayment Progress</span>
-              <span className="tabular-nums font-semibold text-foreground">
-                {customer.paymentProgressPct ?? 0}%
-              </span>
-            </div>
-            <Progress value={customer.paymentProgressPct ?? 0} />
+          <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-amber-500">
+            <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground truncate">
+              {t('profile.remainingBalance')}
+            </p>
+            <p className="mt-1 font-heading text-sm sm:text-2xl font-bold tabular-nums text-foreground truncate">
+              {formatMoney(customer.outstandingBalanceMinor, currency, minorDigits)}
+            </p>
+          </Card>
+        </div>
+
+        {/* Slim Repayment Progress Strip */}
+        <Card className="px-3.5 py-2.5">
+          <div className="flex justify-between text-[11px] text-muted-foreground mb-1.5">
+            <span>{t('profile.repaymentProgress')}</span>
+            <span className="tabular-nums font-bold text-foreground">
+              {customer.paymentProgressPct ?? 0}%
+            </span>
           </div>
+          <Progress value={customer.paymentProgressPct ?? 0} />
         </Card>
       </div>
 
       {/* Profile Tabs */}
       <Tabs defaultValue="ledger">
-        <TabsList className="no-print">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="debts">Debt History ({debts.length})</TabsTrigger>
-          <TabsTrigger value="payments">Payment History ({payments.length})</TabsTrigger>
-          <TabsTrigger value="ledger">Transaction Ledger</TabsTrigger>
-          <TabsTrigger value="notes">Notes</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto no-print -mx-1 px-1">
+          <TabsList className="w-max min-w-full justify-start">
+            <TabsTrigger value="ledger">{t('profile.tabLedger')}</TabsTrigger>
+            <TabsTrigger value="debts">
+              {t('profile.tabDebts')} ({debts.length})
+            </TabsTrigger>
+            <TabsTrigger value="payments">
+              {t('profile.tabPayments')} ({payments.length})
+            </TabsTrigger>
+            <TabsTrigger value="overview">{t('profile.tabOverview')}</TabsTrigger>
+            <TabsTrigger value="notes">{t('profile.tabNotes')}</TabsTrigger>
+          </TabsList>
+        </div>
 
+        {/* OVERVIEW TAB */}
         <TabsContent value="overview">
-          <Card className="p-5 space-y-3 text-sm">
-            <h3 className="font-heading font-semibold text-base">Account Summary</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl bg-secondary/50 p-4 space-y-1">
-                <p className="text-xs text-muted-foreground">Overdue Balance</p>
-                <p className="text-lg font-bold tabular-nums text-destructive">
+          <Card className="p-4 sm:p-5 space-y-3 text-sm">
+            <h3 className="font-heading font-semibold text-base">{t('profile.accountSummary')}</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-secondary/50 p-3.5 space-y-1">
+                <p className="text-xs text-muted-foreground">{t('profile.overdueBalance')}</p>
+                <p className="text-base sm:text-lg font-bold tabular-nums text-destructive">
                   {formatMoney(customer.overdueBalanceMinor ?? 0, currency, minorDigits)}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {customer.overdueDebtCount ?? 0} overdue debt(s)
-                </p>
               </div>
-              <div className="rounded-xl bg-secondary/50 p-4 space-y-1">
-                <p className="text-xs text-muted-foreground">Last Transaction</p>
-                <p className="text-lg font-bold text-foreground">
+              <div className="rounded-xl bg-secondary/50 p-3.5 space-y-1">
+                <p className="text-xs text-muted-foreground">{t('profile.lastTransaction')}</p>
+                <p className="text-sm sm:text-base font-bold text-foreground">
                   {customer.lastTransactionAt
                     ? new Date(customer.lastTransactionAt).toLocaleDateString()
-                    : 'No activity yet'}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Customer ID: {customer.customerCode}
+                    : t('profile.noActivity')}
                 </p>
               </div>
             </div>
           </Card>
         </TabsContent>
 
+        {/* DEBTS TAB */}
         <TabsContent value="debts">
           <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3">Debt ID</th>
-                    <th className="px-4 py-3">Description</th>
-                    <th className="px-4 py-3">Issued</th>
-                    <th className="px-4 py-3">Due Date</th>
-                    <th className="px-4 py-3 text-right">Original</th>
-                    <th className="px-4 py-3 text-right">Remaining</th>
-                    <th className="px-4 py-3">Status</th>
-                    {user?.role === 'OWNER' && <th className="px-4 py-3 text-right">Action</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {debts.map((d) => (
-                    <tr key={d.id} className="hover:bg-accent/40">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold">{d.debtCode}</td>
-                      <td className="px-4 py-3">{d.description}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {new Date(d.issuedAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3 text-xs">
-                        {d.dueDateLocal ? (
-                          <span className={d.isOverdue ? 'text-destructive font-semibold' : 'text-muted-foreground'}>
-                            {d.dueDateLocal} {d.isOverdue ? `(${d.daysOverdue}d late)` : ''}
-                          </span>
-                        ) : (
-                          '—'
+            {debts.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                {t('profile.noDebts')}
+              </p>
+            ) : (
+              <>
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
+                      <tr>
+                        <th className="px-4 py-3">{t('profile.debtId')}</th>
+                        <th className="px-4 py-3">{t('profile.description')}</th>
+                        <th className="px-4 py-3">{t('profile.issued')}</th>
+                        <th className="px-4 py-3">{t('profile.dueDate')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.original')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.remaining')}</th>
+                        <th className="px-4 py-3">{t('customers.status')}</th>
+                        {user?.role === 'OWNER' && (
+                          <th className="px-4 py-3 text-right">{t('customers.actions')}</th>
                         )}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums">
-                        {formatMoney(d.originalAmountMinor, currency, minorDigits)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold">
-                        {formatMoney(d.remainingAmountMinor, currency, minorDigits)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1">
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {debts.map((d) => (
+                        <tr key={d.id} className="hover:bg-accent/40">
+                          <td className="px-4 py-3 font-mono text-xs font-semibold whitespace-nowrap">
+                            {d.debtCode}
+                          </td>
+                          <td className="px-4 py-3 max-w-md">{d.description}</td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                            {new Date(d.issuedAt).toLocaleDateString()}
+                          </td>
+                          <td className="px-4 py-3 text-xs whitespace-nowrap">
+                            {d.dueDateLocal ? (
+                              <span
+                                className={
+                                  d.isOverdue
+                                    ? 'text-destructive font-semibold'
+                                    : 'text-muted-foreground'
+                                }
+                              >
+                                {d.dueDateLocal}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
+                            {formatMoney(d.originalAmountMinor, currency, minorDigits)}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold whitespace-nowrap">
+                            {formatMoney(d.remainingAmountMinor, currency, minorDigits)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex gap-1">
+                              <StatusBadge status={d.isReversed ? 'REVERSED' : d.paymentStatus} />
+                              {d.isOverdue && <StatusBadge status="OVERDUE" />}
+                            </div>
+                          </td>
+                          {user?.role === 'OWNER' && (
+                            <td className="px-4 py-3 text-right">
+                              {!d.isReversed && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-destructive"
+                                  onClick={() =>
+                                    setReversalTarget({
+                                      type: 'DEBT',
+                                      id: d.id,
+                                      code: d.debtCode,
+                                      amountLabel: formatMoney(
+                                        d.originalAmountMinor,
+                                        currency,
+                                        minorDigits
+                                      ),
+                                    })
+                                  }
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  {t('actions.reverse')}
+                                </Button>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Receipt Cards */}
+                <div className="md:hidden divide-y divide-border">
+                  {debts.map((d) => (
+                    <div key={d.id} className="p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-xs font-bold text-foreground">
+                            {d.debtCode}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {new Date(d.issuedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
                           <StatusBadge status={d.isReversed ? 'REVERSED' : d.paymentStatus} />
                           {d.isOverdue && <StatusBadge status="OVERDUE" />}
                         </div>
-                      </td>
-                      {user?.role === 'OWNER' && (
-                        <td className="px-4 py-3 text-right">
-                          {!d.isReversed && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive"
-                              onClick={() =>
-                                setReversalTarget({
-                                  type: 'DEBT',
-                                  id: d.id,
-                                  code: d.debtCode,
-                                  amountLabel: formatMoney(d.originalAmountMinor, currency, minorDigits),
-                                })
-                              }
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              Reverse
-                            </Button>
-                          )}
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </TabsContent>
+                      </div>
 
-        <TabsContent value="payments">
-          <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3">Payment / Receipt</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Method</th>
-                    <th className="px-4 py-3">Reference</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-accent/40">
-                      <td className="px-4 py-3">
-                        <p className="font-mono text-xs font-semibold">{p.paymentCode}</p>
-                        <p className="font-mono text-[11px] text-muted-foreground">{p.receiptNumber}</p>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {new Date(p.paidAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3 text-xs">{p.method.replace('_', ' ')}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{p.reference || '—'}</td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
-                        {formatMoney(p.amountMinor, currency, minorDigits)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={p.isReversed ? 'REVERSED' : 'COMPLETED'} />
-                      </td>
-                      <td className="px-4 py-3 text-right space-x-1">
-                        <Button variant="ghost" size="sm" onClick={() => setReceiptId(p.id)}>
-                          Receipt
-                        </Button>
-                        {user?.role === 'OWNER' && !p.isReversed && (
+                      <ItemizedDescription description={d.description} />
+
+                      <div className="flex items-center justify-between pt-1 text-xs">
+                        <div className="flex items-center gap-3">
+                          <span className="text-muted-foreground">
+                            {t('profile.original')}:{' '}
+                            <strong className="tabular-nums text-foreground">
+                              {formatMoney(d.originalAmountMinor, currency, minorDigits)}
+                            </strong>
+                          </span>
+                          <span className="text-muted-foreground">
+                            {t('profile.remaining')}:{' '}
+                            <strong className="tabular-nums text-amber-600 dark:text-amber-400">
+                              {formatMoney(d.remainingAmountMinor, currency, minorDigits)}
+                            </strong>
+                          </span>
+                        </div>
+                        {user?.role === 'OWNER' && !d.isReversed && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-destructive"
+                            className="h-7 px-2 text-xs text-destructive"
                             onClick={() =>
                               setReversalTarget({
-                                type: 'PAYMENT',
-                                id: p.id,
-                                code: p.paymentCode,
-                                amountLabel: formatMoney(p.amountMinor, currency, minorDigits),
+                                type: 'DEBT',
+                                id: d.id,
+                                code: d.debtCode,
+                                amountLabel: formatMoney(
+                                  d.originalAmountMinor,
+                                  currency,
+                                  minorDigits
+                                ),
                               })
                             }
                           >
-                            Reverse
+                            <RotateCcw className="h-3 w-3" />
+                            {t('actions.reverse')}
                           </Button>
                         )}
-                      </td>
-                    </tr>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              </>
+            )}
           </Card>
         </TabsContent>
 
+        {/* PAYMENTS TAB */}
+        <TabsContent value="payments">
+          <Card className="overflow-hidden">
+            {payments.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                {t('profile.noPayments')}
+              </p>
+            ) : (
+              <>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
+                      <tr>
+                        <th className="px-4 py-3">{t('actions.receipt')}</th>
+                        <th className="px-4 py-3">{t('profile.date')}</th>
+                        <th className="px-4 py-3">{t('profile.method')}</th>
+                        <th className="px-4 py-3">{t('profile.reference')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.amount')}</th>
+                        <th className="px-4 py-3">{t('customers.status')}</th>
+                        <th className="px-4 py-3 text-right">{t('customers.actions')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {payments.map((p) => (
+                        <tr key={p.id} className="hover:bg-accent/40">
+                          <td className="px-4 py-3">
+                            <p className="font-mono text-xs font-semibold">{p.paymentCode}</p>
+                            <p className="font-mono text-[11px] text-muted-foreground">
+                              {p.receiptNumber}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">
+                            {new Date(p.paidAt).toLocaleDateString()}
+                          </td>
+                          <td className="px-4 py-3 text-xs">{p.method.replace('_', ' ')}</td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">
+                            {p.reference || '—'}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                            {formatMoney(p.amountMinor, currency, minorDigits)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusBadge status={p.isReversed ? 'REVERSED' : 'COMPLETED'} />
+                          </td>
+                          <td className="px-4 py-3 text-right space-x-1">
+                            <Button variant="ghost" size="sm" onClick={() => setReceiptId(p.id)}>
+                              {t('actions.receipt')}
+                            </Button>
+                            {user?.role === 'OWNER' && !p.isReversed && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive"
+                                onClick={() =>
+                                  setReversalTarget({
+                                    type: 'PAYMENT',
+                                    id: p.id,
+                                    code: p.paymentCode,
+                                    amountLabel: formatMoney(p.amountMinor, currency, minorDigits),
+                                  })
+                                }
+                              >
+                                {t('actions.reverse')}
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Payment Cards */}
+                <div className="md:hidden divide-y divide-border">
+                  {payments.map((p) => (
+                    <div key={p.id} className="p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="font-mono text-xs font-bold text-foreground">
+                            {p.paymentCode} • {p.method.replace('_', ' ')}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {new Date(p.paidAt).toLocaleDateString()}
+                            {p.reference ? ` • ${p.reference}` : ''}
+                          </p>
+                        </div>
+                        <span className="font-bold tabular-nums text-sm text-emerald-600 dark:text-emerald-400">
+                          +{formatMoney(p.amountMinor, currency, minorDigits)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <StatusBadge status={p.isReversed ? 'REVERSED' : 'COMPLETED'} />
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2.5 text-xs"
+                            onClick={() => setReceiptId(p.id)}
+                          >
+                            {t('actions.receipt')}
+                          </Button>
+                          {user?.role === 'OWNER' && !p.isReversed && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs text-destructive"
+                              onClick={() =>
+                                setReversalTarget({
+                                  type: 'PAYMENT',
+                                  id: p.id,
+                                  code: p.paymentCode,
+                                  amountLabel: formatMoney(p.amountMinor, currency, minorDigits),
+                                })
+                              }
+                            >
+                              {t('actions.reverse')}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </Card>
+        </TabsContent>
+
+        {/* TRANSACTION LEDGER TAB */}
         <TabsContent value="ledger">
           <Card className="overflow-hidden">
-            <CardHeader>
-              <CardTitle>Chronological Transaction Ledger</CardTitle>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg">{t('profile.ledgerTitle')}</CardTitle>
             </CardHeader>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Description</th>
-                    <th className="px-4 py-3 text-right">Debit</th>
-                    <th className="px-4 py-3 text-right">Credit</th>
-                    <th className="px-4 py-3 text-right">Running Balance</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {(ledger?.entries ?? []).length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                        No ledger transactions recorded yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    (ledger?.entries ?? []).map((entry) => (
-                      <tr key={entry.id} className="hover:bg-accent/40">
-                        <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                          {entry.localDate}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-xs font-semibold mr-2">{entry.code}</span>
-                          <span className="text-foreground">{entry.description}</span>
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums">
-                          {entry.debitMinor > 0
-                            ? formatMoney(entry.debitMinor, currency, minorDigits)
-                            : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">
-                          {entry.creditMinor > 0
-                            ? formatMoney(entry.creditMinor, currency, minorDigits)
-                            : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums font-bold text-foreground">
-                          {formatMoney(entry.runningBalanceMinor, currency, minorDigits)}
-                        </td>
+
+            {(ledger?.entries ?? []).length === 0 ? (
+              <p className="px-4 pb-8 text-center text-sm text-muted-foreground">
+                {t('profile.noLedger')}
+              </p>
+            ) : (
+              <>
+                {/* Desktop Ledger Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border bg-secondary/50 text-xs uppercase text-muted-foreground">
+                      <tr>
+                        <th className="px-4 py-3">{t('profile.date')}</th>
+                        <th className="px-4 py-3">{t('profile.description')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.debit')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.credit')}</th>
+                        <th className="px-4 py-3 text-right">{t('profile.runningBalance')}</th>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {(ledger?.entries ?? []).map((entry) => (
+                        <tr key={entry.id} className="hover:bg-accent/40">
+                          <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground whitespace-nowrap align-top">
+                            {entry.localDate}
+                          </td>
+                          <td className="px-4 py-3 max-w-md">
+                            <span className="font-mono text-xs font-semibold mr-2">
+                              {entry.code}
+                            </span>
+                            <span className="text-foreground">{entry.description}</span>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap align-top">
+                            {entry.debitMinor > 0
+                              ? formatMoney(entry.debitMinor, currency, minorDigits)
+                              : '—'}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400 whitespace-nowrap align-top">
+                            {entry.creditMinor > 0
+                              ? formatMoney(entry.creditMinor, currency, minorDigits)
+                              : '—'}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-bold text-foreground whitespace-nowrap align-top">
+                            {formatMoney(entry.runningBalanceMinor, currency, minorDigits)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Receipt-Style Ledger Cards */}
+                <div className="md:hidden divide-y divide-border border-t border-border">
+                  {(ledger?.entries ?? []).map((entry) => {
+                    const isDebit = entry.debitMinor > 0;
+                    return (
+                      <div key={entry.id} className="p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-foreground">
+                              {entry.code}
+                            </span>
+                            <span className="text-xs tabular-nums text-muted-foreground">
+                              {entry.localDate}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-sm font-bold tabular-nums shrink-0 ${
+                              isDebit
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-emerald-600 dark:text-emerald-400'
+                            }`}
+                          >
+                            {isDebit
+                              ? `+${formatMoney(entry.debitMinor, currency, minorDigits)}`
+                              : `-${formatMoney(entry.creditMinor, currency, minorDigits)}`}
+                          </span>
+                        </div>
+
+                        <ItemizedDescription description={entry.description} />
+
+                        <div className="flex items-center justify-between pt-1 border-t border-border/50 text-xs">
+                          <span className="text-muted-foreground">
+                            {t('profile.runningBalance')}
+                          </span>
+                          <span className="font-bold tabular-nums text-foreground">
+                            {formatMoney(entry.runningBalanceMinor, currency, minorDigits)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </Card>
         </TabsContent>
 
+        {/* NOTES TAB */}
         <TabsContent value="notes">
-          <Card className="p-5">
+          <Card className="p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-semibold text-base">Customer Notes</h3>
+              <h3 className="font-heading font-semibold text-base">{t('profile.customerNotes')}</h3>
               <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
                 <Edit className="h-3.5 w-3.5" />
-                Edit Notes
+                {t('profile.editNotes')}
               </Button>
             </div>
             <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-              {customer.notes || 'No notes recorded for this customer yet.'}
+              {customer.notes || t('profile.noNotes')}
             </p>
           </Card>
         </TabsContent>

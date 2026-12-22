@@ -68,6 +68,8 @@ const MODULE_META: Array<{ key: string; label: string; description: string }> = 
   { key: 'customers', label: 'Customers', description: 'Customer profiles, notes, and ledger' },
   { key: 'debts', label: 'Debts', description: 'Issue and track customer debts' },
   { key: 'payments', label: 'Payments', description: 'Record payments and PDF receipts' },
+  { key: 'products', label: 'Products (Alaabaha)', description: 'Product catalog with units for fast debt entry' },
+  { key: 'stored_goods', label: 'Stored Goods (Dhigasho)', description: 'Track customer prepaid stored items & daily withdrawals' },
   { key: 'transactions', label: 'Transactions', description: 'Unified chronological ledger' },
   { key: 'overdue', label: 'Overdue Debts', description: 'Overdue monitoring and alerts' },
   { key: 'reminders', label: 'Reminders', description: 'WhatsApp click-to-chat reminders' },
@@ -1560,20 +1562,24 @@ export function SuperadminPage({
 
       {/* Modal: Features / Enabled Modules */}
       <Dialog open={Boolean(featuresTarget)} onOpenChange={(v) => !v && setFeaturesTarget(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>Enabled Modules — {featuresTarget?.name}</DialogTitle>
             <DialogDescription>
               Toggle which DeynBook modules are visible and active for this tenant.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 py-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 py-2">
             {MODULE_META.map((m) => {
               const checked = selectedModules.includes(m.key);
               return (
                 <label
                   key={m.key}
-                  className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer hover:bg-accent/50"
+                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 cursor-pointer transition-colors ${
+                    checked
+                      ? 'border-primary/40 bg-primary/5'
+                      : 'border-border hover:bg-accent/50'
+                  }`}
                 >
                   <input
                     type="checkbox"
@@ -1585,11 +1591,11 @@ export function SuperadminPage({
                         setSelectedModules((prev) => prev.filter((k) => k !== m.key));
                       }
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-border text-primary"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-primary"
                   />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{m.label}</p>
-                    <p className="text-xs text-muted-foreground">{m.description}</p>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground">{m.label}</p>
+                    <p className="text-[11px] text-muted-foreground leading-snug">{m.description}</p>
                   </div>
                 </label>
               );
