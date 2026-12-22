@@ -143,10 +143,10 @@ export function CustomersPage() {
         </Card>
       </div>
 
-      {/* Filters */}
-      <Card className="p-3 sm:p-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          <div className="relative col-span-2 lg:col-span-1">
+      {/* Filters — sleek compact search + quick pills on mobile, full bar on desktop */}
+      <Card className="p-2.5 sm:p-4 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               className="pl-9 h-9 sm:h-10 text-sm"
@@ -160,32 +160,6 @@ export function CustomersPage() {
           </div>
 
           <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as 'ACTIVE' | 'ARCHIVED');
-              setPage(1);
-            }}
-            className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
-          >
-            <option value="ACTIVE">{t('customers.active')}</option>
-            <option value="ARCHIVED">{t('customers.archived')}</option>
-          </select>
-
-          <select
-            value={debtFilter}
-            onChange={(e) => {
-              setDebtFilter(e.target.value as any);
-              setPage(1);
-            }}
-            className="h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
-          >
-            <option value="ALL">{t('customers.allStatuses')}</option>
-            <option value="HAS_BALANCE">{t('customers.hasBalance')}</option>
-            <option value="OVERDUE">{t('customers.overdue')}</option>
-            <option value="SETTLED">{t('customers.settled')}</option>
-          </select>
-
-          <select
             value={`${sortBy}:${sortDir}`}
             onChange={(e) => {
               const [f, d] = e.target.value.split(':');
@@ -193,13 +167,49 @@ export function CustomersPage() {
               setSortDir(d as 'asc' | 'desc');
               setPage(1);
             }}
-            className="col-span-2 lg:col-span-1 h-9 sm:h-10 rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
+            aria-label="Sort"
+            className="h-9 sm:h-10 max-w-[130px] sm:max-w-none rounded-lg border border-input bg-background px-2 text-xs sm:text-sm"
           >
             <option value="outstandingBalanceMinor:desc">{t('customers.highestBalance')}</option>
             <option value="outstandingBalanceMinor:asc">{t('customers.lowestBalance')}</option>
             <option value="fullName:asc">{t('customers.nameAsc')}</option>
             <option value="createdAt:desc">{t('customers.newestAdded')}</option>
           </select>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          {(
+            [
+              { key: 'ALL', label: t('customers.allStatuses'), status: 'ACTIVE' as const, debt: 'ALL' as const },
+              { key: 'HAS_BALANCE', label: t('customers.hasBalance'), status: 'ACTIVE' as const, debt: 'HAS_BALANCE' as const },
+              { key: 'OVERDUE', label: t('customers.overdue'), status: 'ACTIVE' as const, debt: 'OVERDUE' as const },
+              { key: 'SETTLED', label: t('customers.settled'), status: 'ACTIVE' as const, debt: 'SETTLED' as const },
+              { key: 'ARCHIVED', label: t('customers.archived'), status: 'ARCHIVED' as const, debt: 'ALL' as const },
+            ]
+          ).map((pill) => {
+            const active =
+              pill.status === 'ARCHIVED'
+                ? statusFilter === 'ARCHIVED'
+                : statusFilter === 'ACTIVE' && debtFilter === pill.debt;
+            return (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(pill.status);
+                  setDebtFilter(pill.debt);
+                  setPage(1);
+                }}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-secondary/70 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
         </div>
       </Card>
 

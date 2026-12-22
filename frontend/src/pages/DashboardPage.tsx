@@ -111,20 +111,43 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Row 1: Personalized greeting, date, period filter & primary actions */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">
-            {t('dashboard.greeting')}, {user?.fullName?.split(' ')[0] ?? 'Owner'}
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            {format(new Date(), 'EEEE, MMMM d, yyyy')} • {meRes?.data.business?.name}
-          </p>
+    <div className="space-y-4 sm:space-y-6">
+      {/* Row 1: Compact greeting, period pills & primary actions */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-heading text-lg sm:text-2xl font-bold text-foreground truncate">
+              {t('dashboard.greeting')}, {user?.fullName?.split(' ')[0] ?? 'Owner'}
+            </h2>
+            <p className="text-[11px] sm:text-sm text-muted-foreground">
+              {format(new Date(), 'EEE, MMM d, yyyy')}
+            </p>
+          </div>
+          <div className="inline-flex lg:hidden rounded-xl border border-border bg-card p-0.5 shrink-0">
+            {(['7d', '30d', '90d', '365d'] as const).map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setRangePreset(preset);
+                  if (preset === '365d') setGranularity('monthly');
+                  else if (preset === '90d') setGranularity('weekly');
+                  else setGranularity('daily');
+                }}
+                className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  rangePreset === preset
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {preset === '365d' ? '1Y' : preset.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-          <div className="inline-flex rounded-xl border border-border bg-card p-1 self-start sm:self-auto">
+          <div className="hidden lg:inline-flex rounded-xl border border-border bg-card p-1">
             {(['7d', '30d', '90d', '365d'] as const).map((preset) => (
               <button
                 key={preset}
@@ -147,12 +170,12 @@ export function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-2 sm:flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setDebtOpen(true)}>
-              <Plus className="h-4 w-4" />
+            <Button variant="outline" size="sm" className="h-9 text-xs sm:text-sm" onClick={() => setDebtOpen(true)}>
+              <Plus className="h-4 w-4 shrink-0" />
               <span className="truncate">{t('actions.addDebt')}</span>
             </Button>
-            <Button size="sm" onClick={() => setPaymentOpen(true)}>
-              <CreditCard className="h-4 w-4" />
+            <Button size="sm" className="h-9 text-xs sm:text-sm" onClick={() => setPaymentOpen(true)}>
+              <CreditCard className="h-4 w-4 shrink-0" />
               <span className="truncate">{t('actions.recordPayment')}</span>
             </Button>
           </div>
@@ -174,7 +197,7 @@ export function DashboardPage() {
                 title: t('dashboard.totalDebtIssued'),
                 shortTitle: t('nav.debts'),
                 amount: dash.cards.totalDebtIssued.amountMinor,
-                sub: `${dash.cards.totalDebtIssued.count} debt(s)`,
+                sub: `${dash.cards.totalDebtIssued.count} ${t('customers.debt').toLowerCase()}`,
                 changePct: dash.cards.totalDebtIssued.changePct,
                 pill: rangePreset.toUpperCase(),
                 icon: BookOpen,
@@ -185,9 +208,9 @@ export function DashboardPage() {
               },
               {
                 title: t('dashboard.totalPaymentsReceived'),
-                shortTitle: t('nav.payments'),
+                shortTitle: t('customers.paid'),
                 amount: dash.cards.totalPaymentsReceived.amountMinor,
-                sub: `${dash.cards.totalPaymentsReceived.count} pay(s)`,
+                sub: `${dash.cards.totalPaymentsReceived.count} ${t('customers.paid').toLowerCase()}`,
                 changePct: dash.cards.totalPaymentsReceived.changePct,
                 pill: rangePreset.toUpperCase(),
                 icon: CreditCard,
@@ -198,9 +221,9 @@ export function DashboardPage() {
               },
               {
                 title: t('dashboard.outstandingBalance'),
-                shortTitle: 'Haraaga',
+                shortTitle: t('customers.balance'),
                 amount: dash.cards.outstandingBalance.amountMinor,
-                sub: `${dash.cards.outstandingBalance.customerCount} cust.`,
+                sub: `${dash.cards.outstandingBalance.customerCount} ${t('nav.customersShort').toLowerCase()}`,
                 changePct: dash.cards.outstandingBalance.changePct,
                 pill: 'Today',
                 icon: Wallet,
@@ -276,13 +299,13 @@ export function DashboardPage() {
           {/* Compact Overdue Strip */}
           <Link
             to="/overdue"
-            className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-4 py-2.5 text-xs hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+            className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-3.5 py-2 text-xs hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
           >
-            <span className="flex items-center gap-2 font-medium text-red-700 dark:text-red-300">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span className="flex items-center gap-1.5 font-medium text-red-700 dark:text-red-300">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               <span>{t('dashboard.overdueBalance')}</span>
               <span className="text-muted-foreground font-normal">
-                ({dash.cards.overdueBalance.debtCount} debt(s))
+                ({dash.cards.overdueBalance.debtCount})
               </span>
             </span>
             <span className="font-heading text-sm font-bold tabular-nums text-destructive">
@@ -293,22 +316,22 @@ export function DashboardPage() {
       )}
 
       {/* Row 3: 65% Area Chart + 35% Donut Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
+          <CardHeader className="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 sm:pb-3">
             <div>
-              <CardTitle>{t('dashboard.debtVsPayment')}</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-sm sm:text-base">{t('dashboard.debtVsPayment')}</CardTitle>
+              <CardDescription className="text-[11px] sm:text-xs">
                 {dateRange.from} — {dateRange.to}
               </CardDescription>
             </div>
-            <div className="inline-flex rounded-lg border border-border bg-secondary/50 p-0.5 self-start sm:self-auto">
+            <div className="grid grid-cols-4 sm:inline-flex rounded-lg border border-border bg-secondary/50 p-0.5">
               {(['daily', 'weekly', 'monthly', 'yearly'] as Granularity[]).map((g) => (
                 <button
                   key={g}
                   type="button"
                   onClick={() => setGranularity(g)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
+                  className={`rounded-md px-2 py-1 text-[11px] sm:text-xs font-medium capitalize transition-colors ${
                     granularity === g
                       ? 'bg-card text-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'
@@ -319,7 +342,7 @@ export function DashboardPage() {
               ))}
             </div>
           </CardHeader>
-          <CardContent className="h-[280px]">
+          <CardContent className="p-2 sm:p-5 pt-1 h-[200px] sm:h-[280px]">
             {isLoading || !dash ? (
               <Skeleton className="h-full w-full" />
             ) : !hasChartActivity ? (
@@ -359,7 +382,9 @@ export function DashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                    tickFormatter={(v: string) => (v && v.length === 10 ? v.slice(5) : v)}
+                    minTickGap={24}
                     tickLine={false}
                     axisLine={false}
                   />

@@ -159,79 +159,103 @@ export function CustomerProfilePage() {
       </div>
 
       {/* Profile Header */}
-      <Card className="p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-heading text-lg sm:text-xl font-bold">
+      <Card className="p-3.5 sm:p-5 space-y-3.5">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <div className="flex h-11 w-11 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-heading text-base sm:text-xl font-bold">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h2 className="font-heading text-lg sm:text-xl font-bold text-foreground truncate">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h2 className="font-heading text-base sm:text-xl font-bold text-foreground truncate">
                   {customer.fullName}
                 </h2>
-                <span className="font-mono text-[11px] rounded-md bg-secondary px-2 py-0.5 text-muted-foreground">
-                  {customer.customerCode}
-                </span>
                 <StatusBadge status={customer.status} />
                 {(customer.overdueDebtCount ?? 0) > 0 && <StatusBadge status="OVERDUE" />}
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
-                  <Phone className="h-3.5 w-3.5" />
+                  <Phone className="h-3 w-3" />
                   {customer.phone}
-                  {customer.altPhone ? ` / ${customer.altPhone}` : ''}
                 </span>
+                <span className="font-mono text-[11px]">{customer.customerCode}</span>
                 {customer.address && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
+                    <MapPin className="h-3 w-3" />
                     {customer.address}
                   </span>
                 )}
-                <span>
-                  {t('profile.registered')} {new Date(customer.createdAt).toLocaleDateString()}
-                </span>
               </div>
             </div>
           </div>
 
-          {/* Action Buttons — clean 2-col primary + wrap secondary on mobile */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
-            <Button size="sm" variant="outline" onClick={() => setDebtOpen(true)}>
-              <BookOpen className="h-4 w-4" />
-              {t('actions.addDebt')}
+          {/* Compact Secondary Icon Actions (Edit / PDF / Print) */}
+          <div className="flex items-center gap-1 shrink-0 no-print">
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              onClick={() => setEditOpen(true)}
+              title={t('actions.edit')}
+            >
+              <Edit className="h-4 w-4" />
             </Button>
             <Button
-              size="sm"
-              onClick={() => setPaymentOpen(true)}
-              disabled={customer.outstandingBalanceMinor <= 0}
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              asChild
+              title={t('actions.downloadStatement')}
             >
-              <CreditCard className="h-4 w-4" />
-              {t('actions.recordPayment')}
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setWaOpen(true)}>
-              <MessageSquare className="h-4 w-4 text-primary" />
-              {t('actions.whatsappReminder')}
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
-              <Edit className="h-4 w-4" />
-              {t('actions.edit')}
-            </Button>
-            <Button size="sm" variant="outline" asChild>
               <a
                 href={`/api/v1/customers/${customer.id}/statement.pdf`}
                 target="_blank"
                 rel="noreferrer"
               >
                 <Download className="h-4 w-4" />
-                {t('actions.downloadStatement')}
               </a>
             </Button>
-            <Button size="sm" variant="outline" onClick={() => window.print()}>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              onClick={() => window.print()}
+              title={t('actions.print')}
+            >
               <Printer className="h-4 w-4" />
-              {t('actions.print')}
             </Button>
           </div>
+        </div>
+
+        {/* Clean 1-Row Primary Action Strip */}
+        <div className="grid grid-cols-3 gap-2 no-print">
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-9 px-2 text-xs font-semibold"
+            onClick={() => setDebtOpen(true)}
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t('customers.debt')}</span>
+          </Button>
+          <Button
+            size="sm"
+            className="h-9 px-2 text-xs font-semibold"
+            onClick={() => setPaymentOpen(true)}
+            disabled={customer.outstandingBalanceMinor <= 0}
+          >
+            <CreditCard className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t('customers.paid')}</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-9 px-2 text-xs font-semibold"
+            onClick={() => setWaOpen(true)}
+          >
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="truncate">WhatsApp</span>
+          </Button>
         </div>
       </Card>
 

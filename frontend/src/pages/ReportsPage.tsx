@@ -38,95 +38,114 @@ export function ReportsPage() {
   const exportParams = `reportType=${activeTab}&from=${from}&to=${to}&granularity=${granularity}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="no-print">
         <PageHeader
           title={t('nav.reports')}
-          subtitle="Analyze collections, outstanding balances, payment methods, and 7-tier debt aging."
+          subtitle={t('dashboard.debtVsPayment')}
           actions={
-            <>
-              <Button variant="outline" size="sm" onClick={() => window.print()}>
-                <Printer className="h-4 w-4" />
-                {t('actions.print')}
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => window.print()}>
+                <Printer className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{t('actions.print')}</span>
               </Button>
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="sm" className="h-8 px-2 text-xs" asChild>
                 <a href={`/api/v1/reports/export.xlsx?${exportParams}`} target="_blank" rel="noreferrer">
-                  <FileSpreadsheet className="h-4 w-4" />
-                  {t('actions.exportExcel')}
+                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Excel</span>
                 </a>
               </Button>
-              <Button size="sm" asChild>
+              <Button size="sm" className="h-8 px-2 text-xs" asChild>
                 <a href={`/api/v1/reports/export.pdf?${exportParams}`} target="_blank" rel="noreferrer">
-                  <Download className="h-4 w-4" />
-                  {t('actions.exportPdf')}
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">PDF</span>
                 </a>
               </Button>
-            </>
+            </div>
           }
         />
       </div>
 
-      {/* Custom Date Range & Granularity Controls */}
-      <Card className="p-4 no-print">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Compact Date Range & Grouping Controls */}
+      <Card className="p-3 sm:p-4 space-y-2.5 no-print">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div>
-            <label className="text-xs font-medium text-muted-foreground">From Date</label>
-            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <label className="text-[11px] font-medium text-muted-foreground block mb-1">
+              {t('profile.date')} (From)
+            </label>
+            <Input
+              type="date"
+              className="h-9 text-xs sm:text-sm"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">To Date</label>
-            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <label className="text-[11px] font-medium text-muted-foreground block mb-1">
+              {t('profile.date')} (To)
+            </label>
+            <Input
+              type="date"
+              className="h-9 text-xs sm:text-sm"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+            />
           </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground">Period Grouping</label>
-            <select
-              value={granularity}
-              onChange={(e) => setGranularity(e.target.value as Granularity)}
-              className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+        </div>
+        <div className="grid grid-cols-4 rounded-xl border border-border bg-secondary/50 p-0.5">
+          {(['daily', 'weekly', 'monthly', 'yearly'] as Granularity[]).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setGranularity(g)}
+              className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                granularity === g
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
             >
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </div>
+              {t(`dashboard.${g}`)}
+            </button>
+          ))}
         </div>
       </Card>
 
       {isLoading || !report ? (
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-72 rounded-2xl" />
       ) : (
         <>
           {/* Summary Strip — 3 Cards in ONE row (mobile + desktop) + Overdue Strip */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="grid grid-cols-3 gap-2 sm:gap-4">
               <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-blue-500">
-                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                  Debt Issued
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+                  {t('nav.debts')}
                 </p>
                 <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums truncate">
                   {formatMoney(report.summary.totalDebtIssuedMinor, currency, minorDigits)}
                 </p>
               </Card>
               <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-primary">
-                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                  Collections
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+                  {t('customers.paid')}
                 </p>
                 <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
                   {formatMoney(report.summary.totalCollectionsMinor, currency, minorDigits)}
                 </p>
               </Card>
               <Card className="p-2.5 sm:p-4 border-t-[3px] border-t-amber-500">
-                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                  Outstanding
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+                  {t('customers.balance')}
                 </p>
                 <p className="mt-1 font-heading text-sm sm:text-xl font-bold tabular-nums truncate">
                   {formatMoney(report.summary.totalOutstandingMinor, currency, minorDigits)}
                 </p>
               </Card>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-4 py-2 text-xs">
-              <span className="font-semibold text-red-700 dark:text-red-300">Total Overdue</span>
+            <div className="flex items-center justify-between rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 px-3.5 py-2 text-xs">
+              <span className="font-semibold text-red-700 dark:text-red-300">
+                {t('dashboard.overdueBalance')}
+              </span>
               <span className="font-heading text-sm font-bold tabular-nums text-destructive">
                 {formatMoney(report.summary.totalOverdueMinor, currency, minorDigits)}
               </span>
@@ -134,19 +153,23 @@ export function ReportsPage() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="no-print">
-              <TabsTrigger value="overview">Period Debt &amp; Collections</TabsTrigger>
-              <TabsTrigger value="aging">Debt Aging (7 Groups)</TabsTrigger>
-              <TabsTrigger value="payment-methods">Payment Methods</TabsTrigger>
-              <TabsTrigger value="outstanding">Outstanding Balances</TabsTrigger>
-            </TabsList>
+            <div className="overflow-x-auto no-print -mx-1 px-1">
+              <TabsList className="w-max min-w-full justify-start">
+                <TabsTrigger value="overview">{t('dashboard.debtVsPayment')}</TabsTrigger>
+                <TabsTrigger value="aging">{t('nav.overdue')}</TabsTrigger>
+                <TabsTrigger value="payment-methods">{t('profile.method')}</TabsTrigger>
+                <TabsTrigger value="outstanding">{t('customers.balance')}</TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="overview" className="space-y-4">
               <Card>
-                <CardHeader>
-                  <CardTitle>Debt Issued vs. Collections ({granularity})</CardTitle>
+                <CardHeader className="p-3.5 sm:p-5 pb-2">
+                  <CardTitle className="text-sm sm:text-base">
+                    {t('dashboard.debtVsPayment')} ({t(`dashboard.${granularity}`)})
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="h-72">
+                <CardContent className="p-2 sm:p-5 pt-1 h-56 sm:h-72">
                   {report.periods.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/20 text-center px-4">
                       <BarChart3 className="h-8 w-8 text-muted-foreground/50 mb-2" />

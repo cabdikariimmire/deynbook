@@ -344,7 +344,7 @@ export function AppLayout() {
               <DeynBookLogo collapsed darkText />
             </div>
             <h1 className="font-heading text-sm sm:text-base lg:text-lg font-bold text-foreground truncate">
-              {t(currentTitleKey)}
+              {!isSuperadmin && business?.name ? business.name : t(currentTitleKey)}
             </h1>
           </div>
 
