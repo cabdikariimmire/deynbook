@@ -95,6 +95,7 @@ export const deynbookApi = createApi({
     'Superadmin',
     'Product',
     'StoredGood',
+    'Expense',
   ],
   endpoints: (builder) => ({
     // Auth
@@ -497,6 +498,30 @@ export const deynbookApi = createApi({
       query: (id) => ({ url: `/stored-goods/${id}`, method: 'DELETE' }),
       invalidatesTags: ['StoredGood'],
     }),
+
+    // Expenses (Kharashyada)
+    getExpenses: builder.query<
+      ApiEnvelope<{
+        items: any[];
+        summary: { todayMinor: number; thisMonthMinor: number; periodTotalMinor: number; count: number };
+      }>,
+      { from?: string; to?: string; category?: string; method?: string; search?: string } | void
+    >({
+      query: (params) => ({ url: '/expenses', params: params || {} }),
+      providesTags: ['Expense'],
+    }),
+    createExpense: builder.mutation<ApiEnvelope<any>, Record<string, unknown>>({
+      query: (body) => ({ url: '/expenses', method: 'POST', body }),
+      invalidatesTags: ['Expense', 'Report'],
+    }),
+    updateExpense: builder.mutation<ApiEnvelope<any>, { id: string; body: Record<string, unknown> }>({
+      query: ({ id, body }) => ({ url: `/expenses/${id}`, method: 'PATCH', body }),
+      invalidatesTags: ['Expense', 'Report'],
+    }),
+    deleteExpense: builder.mutation<ApiEnvelope<{ deleted: boolean }>, string>({
+      query: (id) => ({ url: `/expenses/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Expense', 'Report'],
+    }),
   }),
 });
 
@@ -570,4 +595,8 @@ export const {
   useCreateStoredGoodsMutation,
   useWithdrawStoredGoodMutation,
   useDeleteStoredGoodMutation,
+  useGetExpensesQuery,
+  useCreateExpenseMutation,
+  useUpdateExpenseMutation,
+  useDeleteExpenseMutation,
 } = deynbookApi;

@@ -22,6 +22,7 @@ import activityLogRoutes from './routes/activityLogRoutes.js';
 import superadminRoutes from './routes/superadminRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import storedGoodRoutes from './routes/storedGoodRoutes.js';
+import expenseRoutes from './routes/expenseRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -85,6 +86,7 @@ export function createApp() {
   app.use('/api/v1/superadmin', superadminRoutes);
   app.use('/api/v1/products', productRoutes);
   app.use('/api/v1/stored-goods', storedGoodRoutes);
+  app.use('/api/v1/expenses', expenseRoutes);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

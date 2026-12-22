@@ -21,6 +21,7 @@ import {
   Package,
   Plus,
   QrCode,
+  Receipt,
   Search,
   Settings,
   Sun,
@@ -88,6 +89,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/payments', labelKey: 'nav.payments', icon: CreditCard, moduleKey: 'payments' },
       { to: '/products', labelKey: 'nav.products', icon: Package, moduleKey: 'products' },
       { to: '/stored-goods', labelKey: 'nav.storedGoods', icon: Archive, moduleKey: 'stored_goods' },
+      { to: '/expenses', labelKey: 'nav.expenses', icon: Receipt, moduleKey: 'expenses' },
     ],
   },
   {
@@ -106,6 +108,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/payments': 'nav.payments',
   '/products': 'nav.products',
   '/stored-goods': 'nav.storedGoods',
+  '/expenses': 'nav.expenses',
   '/calendar': 'nav.calendar',
   '/transactions': 'nav.transactions',
   '/overdue': 'nav.overdue',
@@ -474,6 +477,21 @@ export function AppLayout() {
                       <CreditCard className="h-4 w-4 text-emerald-600" />
                       {t('actions.recordPayment')}
                     </button>
+                    {(!business?.enabledModules ||
+                      business.enabledModules.length === 0 ||
+                      business.enabledModules.includes('expenses')) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuickAddMenuOpen(false);
+                          navigate('/expenses?new=1');
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent"
+                      >
+                        <Receipt className="h-4 w-4 text-red-500" />
+                        {t('nav.expenses')}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -491,6 +509,27 @@ export function AppLayout() {
                 Install App
               </Button>
             )}
+
+            {/* Dedicated Expenses Icon Button (Mobile & Tablet quick access) */}
+            {!isSuperadmin &&
+              (!business?.enabledModules ||
+                business.enabledModules.length === 0 ||
+                business.enabledModules.includes('expenses')) && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/expenses')}
+                  aria-label={t('nav.expenses')}
+                  title={t('nav.expenses')}
+                  className={cn(
+                    'lg:hidden rounded-lg p-2 transition-colors',
+                    location.pathname === '/expenses'
+                      ? 'bg-primary/15 text-primary'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                  )}
+                >
+                  <Receipt className="h-5 w-5" />
+                </button>
+              )}
 
             {/* Notification Bell */}
             <div className="relative">
@@ -880,6 +919,21 @@ export function AppLayout() {
               <CreditCard className="h-5 w-5" />
               {t('actions.recordPayment')}
             </Button>
+            {(!business?.enabledModules ||
+              business.enabledModules.length === 0 ||
+              business.enabledModules.includes('expenses')) && (
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400"
+                onClick={() => {
+                  setQuickAddMenuOpen(false);
+                  navigate('/expenses?new=1');
+                }}
+              >
+                <Receipt className="h-5 w-5" />
+                + {t('nav.expenses')}
+              </Button>
+            )}
           </div>
         </div>
       )}

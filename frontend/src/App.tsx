@@ -14,6 +14,7 @@ import { DebtsPage } from '@/pages/DebtsPage';
 import { PaymentsPage } from '@/pages/PaymentsPage';
 import { ProductsPage } from '@/pages/ProductsPage';
 import { StoredGoodsPage } from '@/pages/StoredGoodsPage';
+import { ExpensesPage } from '@/pages/ExpensesPage';
 import { CalendarPage } from '@/pages/CalendarPage';
 import { TransactionsPage } from '@/pages/TransactionsPage';
 import { OverdueDebtsPage } from '@/pages/OverdueDebtsPage';
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="stored-goods" element={<StoredGoodsPage />} />
+          <Route path="expenses" element={<ExpensesPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="overdue" element={<OverdueDebtsPage />} />

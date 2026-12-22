@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document, ClientSession } from 'mongoose';
 
-export type CounterKey = 'CUS' | 'DBT' | 'PAY' | 'RCT' | 'REV' | 'LEDGER';
+export type CounterKey = 'CUS' | 'DBT' | 'PAY' | 'RCT' | 'REV' | 'EXP' | 'LEDGER';
 
 export interface ICounter extends Document {
   businessId: mongoose.Types.ObjectId;
@@ -10,7 +10,7 @@ export interface ICounter extends Document {
 
 const counterSchema = new Schema<ICounter>({
   businessId: { type: Schema.Types.ObjectId, ref: 'Business', required: true },
-  key: { type: String, enum: ['CUS', 'DBT', 'PAY', 'RCT', 'REV', 'LEDGER'], required: true },
+  key: { type: String, enum: ['CUS', 'DBT', 'PAY', 'RCT', 'REV', 'EXP', 'LEDGER'], required: true },
   seq: { type: Number, required: true, default: 0 },
 });
 

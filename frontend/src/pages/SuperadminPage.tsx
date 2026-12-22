@@ -73,6 +73,7 @@ const MODULE_META: Array<{ key: string; label: string; description: string }> = 
   { key: 'payments', label: 'Payments', description: 'Record payments and PDF receipts' },
   { key: 'products', label: 'Products (Alaabaha)', description: 'Product catalog with units for fast debt entry' },
   { key: 'stored_goods', label: 'Stored Goods (Dhigasho)', description: 'Track customer prepaid stored items & daily withdrawals' },
+  { key: 'expenses', label: 'Expenses (Kharashyada)', description: 'Record daily shop expenses (rent, utilities, salaries, stock)' },
   { key: 'transactions', label: 'Transactions', description: 'Unified chronological ledger' },
   { key: 'overdue', label: 'Overdue Debts', description: 'Overdue monitoring and alerts' },
   { key: 'reminders', label: 'Reminders', description: 'WhatsApp click-to-chat reminders' },
