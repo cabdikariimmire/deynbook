@@ -30,11 +30,17 @@ export interface BusinessInfo {
   timezone: string;
   defaultLanguage: 'so' | 'en';
   status?: 'ACTIVE' | 'SUSPENDED';
-  plan?: 'FREE' | 'PRO' | 'ENTERPRISE';
+  plan?: 'FREE' | 'STARTER' | 'BASIC' | 'BUSINESS' | 'PRO_PLUS' | 'PRO' | 'ENTERPRISE';
   billingCycle?: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
   subscriptionExpiresAt?: string | null;
   isSubscriptionExpired?: boolean;
   daysRemaining?: number | null;
+  planLimits?: {
+    maxCustomers: number | null;
+    maxUsers: number | null;
+    priceMonthlyUsd: number;
+    priceYearlyUsd: number;
+  };
   brandPrimaryColor?: string;
   brandSecondaryColor?: string;
   enabledModules?: string[];

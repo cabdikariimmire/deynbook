@@ -10,6 +10,7 @@ import {
   Notification,
   nextReadableCode,
   nextSequenceNumber,
+  getPlanLimits,
   DebtCategory,
   PaymentMethod,
 } from '../models/index.js';
@@ -89,6 +90,19 @@ export async function createDebt(user: AuthUserContext, input: CreateDebtInput) 
         }).session(session);
         assertCustomerAccessible(user, customer);
       } else if (input.newCustomer) {
+        const limits = getPlanLimits(business.plan, business.billingCycle);
+        if (limits.maxCustomers !== null) {
+          const currentCount = await Customer.countDocuments({
+            businessId: user.businessId,
+          }).session(session);
+          if (currentCount >= limits.maxCustomers) {
+            throw new AppError(
+              403,
+              'PLAN_CUSTOMER_LIMIT',
+              `Waxaad gaartay xadka macaamiisha ee xirmadaada (${limits.maxCustomers} macmiil). Fadlan ku dallacsiiso xirmo ka sarreysa.`
+            );
+          }
+        }
         const customerCode = await nextReadableCode(user.businessId, 'CUS', session);
         const [newCust] = await Customer.create(
           [

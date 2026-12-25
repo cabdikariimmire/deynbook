@@ -1,8 +1,46 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export type BusinessStatus = 'ACTIVE' | 'SUSPENDED';
-export type BusinessPlan = 'FREE' | 'PRO' | 'ENTERPRISE';
+export type BusinessPlan =
+  | 'FREE'
+  | 'STARTER'
+  | 'BASIC'
+  | 'BUSINESS'
+  | 'PRO_PLUS'
+  | 'PRO'
+  | 'ENTERPRISE';
 export type BillingCycle = 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
+
+export interface PlanLimits {
+  maxCustomers: number | null; // null = unlimited
+  maxUsers: number | null; // null = unlimited
+  priceMonthlyUsd: number;
+  priceYearlyUsd: number;
+}
+
+export function getPlanLimits(
+  plan: string = 'FREE',
+  billingCycle: string = 'TRIAL_1M'
+): PlanLimits {
+  if (billingCycle === 'FREE_FOREVER') {
+    return { maxCustomers: null, maxUsers: null, priceMonthlyUsd: 0, priceYearlyUsd: 0 };
+  }
+  switch (plan) {
+    case 'STARTER':
+      return { maxCustomers: 200, maxUsers: 1, priceMonthlyUsd: 3, priceYearlyUsd: 30 };
+    case 'BASIC':
+    case 'PRO':
+      return { maxCustomers: 1000, maxUsers: 2, priceMonthlyUsd: 5, priceYearlyUsd: 50 };
+    case 'BUSINESS':
+      return { maxCustomers: 3000, maxUsers: 5, priceMonthlyUsd: 6, priceYearlyUsd: 60 };
+    case 'PRO_PLUS':
+    case 'ENTERPRISE':
+      return { maxCustomers: null, maxUsers: 10, priceMonthlyUsd: 7.5, priceYearlyUsd: 75 };
+    case 'FREE':
+    default:
+      return { maxCustomers: 200, maxUsers: 2, priceMonthlyUsd: 0, priceYearlyUsd: 0 };
+  }
+}
 
 export const ALL_TENANT_MODULES = [
   'dashboard',
@@ -79,7 +117,11 @@ const businessSchema = new Schema<IBusiness>(
     timezone: { type: String, required: true, trim: true, default: 'Africa/Mogadishu' },
     defaultLanguage: { type: String, enum: ['so', 'en'], default: 'so' },
     status: { type: String, enum: ['ACTIVE', 'SUSPENDED'], default: 'ACTIVE', index: true },
-    plan: { type: String, enum: ['FREE', 'PRO', 'ENTERPRISE'], default: 'PRO' },
+    plan: {
+      type: String,
+      enum: ['FREE', 'STARTER', 'BASIC', 'BUSINESS', 'PRO_PLUS', 'PRO', 'ENTERPRISE'],
+      default: 'PRO',
+    },
     billingCycle: {
       type: String,
       enum: ['FREE_FOREVER', 'TRIAL_1M', 'MONTHLY', 'YEARLY'],

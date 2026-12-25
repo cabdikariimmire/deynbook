@@ -102,11 +102,11 @@ export function SuperadminPage({
 
   const [planTarget, setPlanTarget] = useState<any>(null);
   const [planForm, setPlanForm] = useState<{
-    plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+    plan: 'FREE' | 'STARTER' | 'BASIC' | 'BUSINESS' | 'PRO_PLUS' | 'PRO' | 'ENTERPRISE';
     billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
     extendFromCurrent: boolean;
   }>({
-    plan: 'PRO',
+    plan: 'BASIC',
     billingCycle: 'MONTHLY',
     extendFromCurrent: true,
   });
@@ -1220,7 +1220,7 @@ export function SuperadminPage({
 
     const assignQuickPlan = async (
       t: any,
-      plan: 'FREE' | 'PRO' | 'ENTERPRISE',
+      plan: 'FREE' | 'STARTER' | 'BASIC' | 'BUSINESS' | 'PRO_PLUS' | 'PRO' | 'ENTERPRISE',
       billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY'
     ) => {
       try {
@@ -1346,7 +1346,7 @@ export function SuperadminPage({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 px-2.5 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                            className="h-8 px-2 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                             disabled={savingPlan}
                             onClick={() => assignQuickPlan(t, 'FREE', 'FREE_FOREVER')}
                           >
@@ -1355,28 +1355,37 @@ export function SuperadminPage({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 px-2.5 text-xs"
+                            className="h-8 px-2 text-xs"
                             disabled={savingPlan}
-                            onClick={() => assignQuickPlan(t, 'FREE', 'TRIAL_1M')}
+                            onClick={() => assignQuickPlan(t, 'STARTER', 'MONTHLY')}
                           >
-                            1M Trial
+                            $3 Starter
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 px-2.5 text-xs border-blue-200 text-blue-700 hover:bg-blue-50"
+                            className="h-8 px-2 text-xs border-blue-200 text-blue-700 hover:bg-blue-50"
                             disabled={savingPlan}
-                            onClick={() => assignQuickPlan(t, 'PRO', 'MONTHLY')}
+                            onClick={() => assignQuickPlan(t, 'BASIC', 'MONTHLY')}
                           >
-                            +1 Month
+                            $5 Basic
                           </Button>
                           <Button
                             size="sm"
-                            className="h-8 px-2.5 text-xs"
+                            variant="outline"
+                            className="h-8 px-2 text-xs border-primary/40 text-primary hover:bg-primary/10"
                             disabled={savingPlan}
-                            onClick={() => assignQuickPlan(t, 'ENTERPRISE', 'YEARLY')}
+                            onClick={() => assignQuickPlan(t, 'BUSINESS', 'MONTHLY')}
                           >
-                            +1 Year
+                            $6 Business
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="h-8 px-2 text-xs"
+                            disabled={savingPlan}
+                            onClick={() => assignQuickPlan(t, 'PRO_PLUS', 'YEARLY')}
+                          >
+                            $7.50 Pro+ (1Y)
                           </Button>
                         </div>
                       </td>
@@ -1895,20 +1904,35 @@ export function SuperadminPage({
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label>Plan Tier</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['FREE', 'PRO', 'ENTERPRISE'] as const).map((p) => (
+              <Label>Plan Tier &amp; Limits</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['FREE', 'Free / Trial', '200 cust • 2 users'],
+                    ['STARTER', 'Starter ($3/mo)', '200 cust • 1 user'],
+                    ['BASIC', 'Basic ($5/mo)', '1,000 cust • 2 users'],
+                    ['BUSINESS', 'Business ($6/mo)', '3,000 cust • 5 users'],
+                    ['PRO_PLUS', 'Pro Plus ($7.50/mo)', 'Unlimited • 10 users'],
+                  ] as const
+                ).map(([p, title, sub]) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setPlanForm({ ...planForm, plan: p })}
-                    className={`rounded-xl border py-2 text-xs font-bold transition-colors ${
+                    className={`rounded-xl border px-3 py-2 text-left transition-colors ${
                       planForm.plan === p
                         ? 'border-primary bg-primary text-white'
                         : 'border-border bg-secondary/50 text-foreground hover:bg-accent'
                     }`}
                   >
-                    {p}
+                    <p className="text-xs font-bold">{title}</p>
+                    <p
+                      className={`text-[10px] ${
+                        planForm.plan === p ? 'text-emerald-100' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {sub}
+                    </p>
                   </button>
                 ))}
               </div>

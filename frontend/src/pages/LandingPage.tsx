@@ -104,64 +104,91 @@ const COPY = {
       },
     ],
     pricingBadge: 'QIIMO-DHIMIS GAAR AH — 50% OFF',
-    pricingTitle: 'Qiimo fudud oo tukaan kasta awoodo',
+    pricingTitle: 'Dooro Xirmada ku Habboon Tukaankaaga',
     pricingSub:
-      'Fursad xaddidan! Qiimihii $10/bil waxaan ka dhignay $5/bil keliya — kuna bilow 1 bil oo tijaabo bilaash ah.',
+      'Ka bilow $3/bil keliya! Tukaan kasta oo cusub wuxuu helayaa 1 Bil oo Tijaabo Bilaash ah ka hor inta uusan wax bixin.',
     pricingGuarantee:
       '1 Bil Bilaash ku Tijaabi • Ku bixi EVC Plus, Zaad, ama Sahal • Xogtaadu waa 100% Ammaan',
     plans: [
       {
-        name: 'Tijaabo Bilaash ah',
-        oldPrice: '',
-        discountBadge: 'BILAASH 30 MAALMOOD',
-        price: '$0',
-        period: '/ 30 maalmood',
-        saveNote: 'Kharash la’aan — tijaabi tukaankaaga',
-        desc: 'Tijaabi dhammaan adeegyada DeynBook tukaankaaga gudihiisa bil dhan adigoon wax lacag ah bixin.',
-        cta: 'Bilow Tijaabada Bilaashka ah',
+        name: 'Starter',
+        tagline: 'Tukaan Yar',
+        oldPriceMo: '$6',
+        priceMo: '$3',
+        oldPriceYr: '$60',
+        priceYr: '$30',
+        discountBadge: '50% OFF',
+        limitsBadge: '200 Macmiil • 1 User',
+        desc: 'Ku habboon tukaamada yaryar ee hal qof maamulo.',
+        cta: 'Bilow Starter',
         highlighted: false,
         perks: [
-          'Macaamiil iyo deymo aan xad lahayn',
-          'Diiwaangelinta alaabaha & halbeegyada',
-          'Lacag-bixinta & rasiid PDF',
-          'Xasuusinta WhatsApp (Af-Soomaali)',
+          'Ilaa 200 Macmiil',
+          '1 User (Mulkiilaha)',
+          'Deymaha alaab-alaabta ah',
+          'Lacag-bixinta & Rasiid PDF',
+          'Xasuusinta WhatsApp',
         ],
       },
       {
-        name: 'PRO — Bille',
-        oldPrice: '$10',
-        discountBadge: '50% QIIMO-DHIMIS',
-        price: '$5',
-        period: '/ bishii',
-        saveNote: 'Hore wuxuu ahaa $10 — hadda keydi $60 sanadkii!',
-        desc: 'Xirmada ugu caansan tukaamada yaryar iyo kuwa dhexdhexaadka ah ee maalinlaha u shaqeeya.',
-        cta: 'Qaado PRO ($5/bil)',
+        name: 'Basic',
+        tagline: 'Dhexdhexaad',
+        oldPriceMo: '$10',
+        priceMo: '$5',
+        oldPriceYr: '$100',
+        priceYr: '$50',
+        discountBadge: '50% OFF',
+        limitsBadge: '1,000 Macmiil • 2 Users',
+        desc: 'Tukaamada leh shaqaale iyo kharashyo maalinle ah.',
+        cta: 'Bilow Basic',
+        highlighted: false,
+        perks: [
+          'Ilaa 1,000 Macmiil',
+          '2 Users (Owner + 1 Shaqaale)',
+          'Kharashyada & Saafi (Net Cash)',
+          'Warbixino PDF & Excel',
+          'Taageero WhatsApp ah',
+        ],
+      },
+      {
+        name: 'Business',
+        tagline: 'Ugu Caansan',
+        oldPriceMo: '$12',
+        priceMo: '$6',
+        oldPriceYr: '$120',
+        priceYr: '$60',
+        discountBadge: '50% OFF',
+        limitsBadge: '3,000 Macmiil • 5 Users',
+        desc: 'Xirmada ugu fiican tukaamada mashquulka ah ee leh Dhigasho.',
+        cta: 'Qaado Business',
         highlighted: true,
         badge: 'Ugu Caansan • 50% OFF',
         perks: [
-          'Wax kasta oo ku jira Tijaabada',
-          'Qaybta Kharashyada & Saafi (Net Cash)',
-          'Warbixino PDF & Excel oo dhammaystiran',
-          'Akoonno shaqaale (Manager & Employee)',
-          'Taageero toos ah oo WhatsApp ah',
+          'Ilaa 3,000 Macmiil',
+          '5 Users (Owner + Manager + Staff)',
+          'Qaybta Dhigashada (Jawaan/Kartoon)',
+          'Kharashyada, PDF & Excel',
+          'Backup & Taageero Degdeg ah',
         ],
       },
       {
-        name: 'ENTERPRISE — Sanadle',
-        oldPrice: '$120',
-        discountBadge: 'KEYDI $70 (58% OFF)',
-        price: '$50',
-        period: '/ sanadkii',
-        saveNote: 'Waa $4.16 keliya bishii — 2 bilood oo bilaash ah!',
-        desc: 'Ku habboon bakhaarrada iyo tukaamada waaweyn ee raba dhammaan adeegyada sanad dhan.',
-        cta: 'Qaado Sanadle ($50/sano)',
+        name: 'Pro Plus',
+        tagline: 'Bakhaar Weyn',
+        oldPriceMo: '$15',
+        priceMo: '$7.50',
+        oldPriceYr: '$150',
+        priceYr: '$75',
+        discountBadge: '50% OFF',
+        limitsBadge: 'Aan Xad Lahayn • 10 Users',
+        desc: 'Bakhaarrada waaweyn iyo ganacsiyada macaamiisha badan.',
+        cta: 'Qaado Pro Plus',
         highlighted: false,
         perks: [
-          'Wax kasta oo ku jira PRO',
-          'Qaybta Dhigashada (Jawaan / Kartoon)',
-          'Shaqaale aan xad lahayn & Audit Logs',
-          'Backup joogto ah & mudnaan sare',
-          'Qiimo dhimis weyn — Keydi $70 sanadkii',
+          'Macaamiil Aan Xad Lahayn',
+          'Ilaa 10 Users (Shaqaale Badan)',
+          'Dhammaan Adeegyada (100% Full)',
+          'Audit Logs & Xog-ilaalin sare',
+          'Taageero VIP WhatsApp ah',
         ],
       },
     ],
@@ -268,64 +295,91 @@ const COPY = {
       },
     ],
     pricingBadge: 'LIMITED LAUNCH OFFER — 50% OFF',
-    pricingTitle: 'Unbeatable pricing built for every shop',
+    pricingTitle: 'Simple Plans Starting at Just $3/mo',
     pricingSub:
-      'Was $10/month — now 50% OFF at just $5/month! Start with a full 1-month free trial first.',
+      'Every new shop starts with a 1-Month Free Trial. Upgrade anytime as your customers & staff grow.',
     pricingGuarantee:
       '30-Day Free Trial • Pay via EVC Plus, Zaad, or Sahal • 100% Cloud-Protected Data',
     plans: [
       {
-        name: '1-Month Free Trial',
-        oldPrice: '',
-        discountBadge: 'FREE FOR 30 DAYS',
-        price: '$0',
-        period: '/ 30 days',
-        saveNote: 'Zero risk — test everything live in your shop',
-        desc: 'Try every core feature inside your real shop for a full month with zero obligation.',
-        cta: 'Start Free Trial',
+        name: 'Starter',
+        tagline: 'Solo Shop',
+        oldPriceMo: '$6',
+        priceMo: '$3',
+        oldPriceYr: '$60',
+        priceYr: '$30',
+        discountBadge: '50% OFF',
+        limitsBadge: '200 Customers • 1 User',
+        desc: 'Perfect for small single-owner shops getting off paper notebooks.',
+        cta: 'Start Starter',
         highlighted: false,
         perks: [
-          'Unlimited customers & debts',
-          'Product catalog & custom units',
-          'Payments & PDF receipts',
-          'WhatsApp reminders (SO & EN)',
+          'Up to 200 Customers',
+          '1 User (Shop Owner)',
+          'Itemized Multi-Product Debts',
+          'Payments & PDF Receipts',
+          'WhatsApp Reminders',
         ],
       },
       {
-        name: 'PRO — Monthly',
-        oldPrice: '$10',
-        discountBadge: '50% OFF LAUNCH DEAL',
-        price: '$5',
-        period: '/ month',
-        saveNote: 'Was $10/mo — save $60 every year!',
-        desc: 'Our #1 choice for active retail shops and small businesses managing daily credit.',
-        cta: 'Claim 50% OFF ($5/mo)',
+        name: 'Basic',
+        tagline: 'Growing Shop',
+        oldPriceMo: '$10',
+        priceMo: '$5',
+        oldPriceYr: '$100',
+        priceYr: '$50',
+        discountBadge: '50% OFF',
+        limitsBadge: '1,000 Customers • 2 Users',
+        desc: 'For active shops with staff and daily expense tracking.',
+        cta: 'Start Basic',
+        highlighted: false,
+        perks: [
+          'Up to 1,000 Customers',
+          '2 Users (Owner + 1 Staff)',
+          'Shop Expenses & Net Cash',
+          'Full PDF & Excel Reports',
+          'WhatsApp Support',
+        ],
+      },
+      {
+        name: 'Business',
+        tagline: 'Most Popular',
+        oldPriceMo: '$12',
+        priceMo: '$6',
+        oldPriceYr: '$120',
+        priceYr: '$60',
+        discountBadge: '50% OFF',
+        limitsBadge: '3,000 Customers • 5 Users',
+        desc: 'Our #1 plan for busy markets using Stored Goods (Dhigasho).',
+        cta: 'Claim Business',
         highlighted: true,
         badge: 'Most Popular • 50% OFF',
         perks: [
-          'Everything in Free Trial',
-          'Expenses tracking & Net Cash reports',
-          'Full PDF & Excel financial exports',
-          'Staff accounts (Manager & Employee)',
-          'Direct WhatsApp priority support',
+          'Up to 3,000 Customers',
+          '5 Users (Owner, Manager, Staff)',
+          'Stored Goods (Dhigasho) Module',
+          'Expenses, PDF & Excel Exports',
+          'Priority Support & Backups',
         ],
       },
       {
-        name: 'ENTERPRISE — Yearly',
-        oldPrice: '$120',
-        discountBadge: 'SAVE $70 (58% OFF)',
-        price: '$50',
-        period: '/ year',
-        saveNote: 'Only $4.16/month — includes 2 months FREE!',
-        desc: 'Best value for wholesalers and high-volume markets that want every module all year.',
-        cta: 'Claim Yearly Deal ($50/yr)',
+        name: 'Pro Plus',
+        tagline: 'Wholesaler',
+        oldPriceMo: '$15',
+        priceMo: '$7.50',
+        oldPriceYr: '$150',
+        priceYr: '$75',
+        discountBadge: '50% OFF',
+        limitsBadge: 'Unlimited • 10 Users',
+        desc: 'Built for wholesalers and high-volume markets with zero limits.',
+        cta: 'Claim Pro Plus',
         highlighted: false,
         perks: [
-          'Everything in PRO',
-          'Stored Goods (Dhigasho) module',
-          'Unlimited staff & full audit logs',
-          'Priority backups & support',
-          'Biggest savings — Save $70/year',
+          'Unlimited Customers',
+          'Up to 10 Staff Users',
+          'Every DeynBook Module Included',
+          'Full Audit Logs & Security',
+          'VIP WhatsApp Support',
         ],
       },
     ],
@@ -362,6 +416,7 @@ export function LandingPage() {
   const isSo = i18n.language !== 'en';
   const c = isSo ? COPY.so : COPY.en;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
 
   const toggleLanguage = () => {
     const next = isSo ? 'en' : 'so';
@@ -829,127 +884,189 @@ export function LandingPage() {
               {c.pricingTitle}
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">{c.pricingSub}</p>
+
+            {/* Monthly / Yearly Toggle */}
+            <div className="pt-2 flex justify-center">
+              <div className="inline-flex items-center rounded-full border border-border bg-secondary/60 p-1">
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('monthly')}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+                    billingPeriod === 'monthly'
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {isSo ? 'Bille (Monthly)' : 'Monthly'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('yearly')}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    billingPeriod === 'yearly'
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <span>{isSo ? 'Sanadle (Yearly)' : 'Yearly'}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                      billingPeriod === 'yearly'
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                    }`}
+                  >
+                    {isSo ? '2 Bil Bilaash' : '2 Mo Free'}
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-            {c.plans.map((p) => (
-              <div
-                key={p.name}
-                className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all ${
-                  p.highlighted
-                    ? 'bg-gradient-to-b from-[#042F2E] via-[#064E3B] to-[#065F46] text-white shadow-[0_28px_70px_-15px_rgba(5,150,105,0.45)] ring-2 ring-emerald-400/50 lg:-translate-y-2'
-                    : 'border border-border bg-card'
-                }`}
-              >
-                {p.badge && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-950 shadow-md whitespace-nowrap">
-                    {p.badge}
-                  </span>
-                )}
-
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3
-                      className={`font-heading text-lg font-bold ${
-                        p.highlighted ? 'text-white' : 'text-foreground'
-                      }`}
-                    >
-                      {p.name}
-                    </h3>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${
-                        p.highlighted
-                          ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
-                          : 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900'
-                      }`}
-                    >
-                      {p.discountBadge}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            {c.plans.map((p) => {
+              const displayPrice = billingPeriod === 'monthly' ? p.priceMo : p.priceYr;
+              const displayOldPrice = billingPeriod === 'monthly' ? p.oldPriceMo : p.oldPriceYr;
+              const displayPeriod =
+                billingPeriod === 'monthly'
+                  ? isSo
+                    ? '/ bil'
+                    : '/ mo'
+                  : isSo
+                  ? '/ sano'
+                  : '/ yr';
+              return (
+                <div
+                  key={p.name}
+                  className={`relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all ${
+                    p.highlighted
+                      ? 'bg-gradient-to-b from-[#042F2E] via-[#064E3B] to-[#065F46] text-white shadow-[0_28px_70px_-15px_rgba(5,150,105,0.45)] ring-2 ring-emerald-400/50 lg:-translate-y-2'
+                      : 'border border-border bg-card'
+                  }`}
+                >
+                  {p.badge && (
+                    <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-md whitespace-nowrap">
+                      {p.badge}
                     </span>
-                  </div>
+                  )}
 
-                  {/* Price + Strikethrough Old Price */}
-                  <div>
-                    <div className="flex items-baseline gap-2.5">
-                      {p.oldPrice && (
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3
+                          className={`font-heading text-lg font-bold ${
+                            p.highlighted ? 'text-white' : 'text-foreground'
+                          }`}
+                        >
+                          {p.name}
+                        </h3>
+                        <p
+                          className={`text-[11px] font-medium ${
+                            p.highlighted ? 'text-emerald-200' : 'text-muted-foreground'
+                          }`}
+                        >
+                          {p.tagline}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                          p.highlighted
+                            ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                            : 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900'
+                        }`}
+                      >
+                        {p.discountBadge}
+                      </span>
+                    </div>
+
+                    {/* Price + Strikethrough Old Price */}
+                    <div>
+                      <div className="flex items-baseline gap-2">
                         <span
-                          className={`font-heading text-2xl font-bold line-through tabular-nums ${
+                          className={`font-heading text-xl font-bold line-through tabular-nums ${
                             p.highlighted ? 'text-emerald-200/60' : 'text-muted-foreground/60'
                           }`}
                         >
-                          {p.oldPrice}
+                          {displayOldPrice}
                         </span>
-                      )}
-                      <span
-                        className={`font-heading text-5xl font-extrabold tabular-nums tracking-tight ${
-                          p.highlighted ? 'text-white' : 'text-foreground'
-                        }`}
-                      >
-                        {p.price}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold ${
-                          p.highlighted ? 'text-emerald-200' : 'text-muted-foreground'
-                        }`}
-                      >
-                        {p.period}
-                      </span>
+                        <span
+                          className={`font-heading text-4xl font-extrabold tabular-nums tracking-tight ${
+                            p.highlighted ? 'text-white' : 'text-foreground'
+                          }`}
+                        >
+                          {displayPrice}
+                        </span>
+                        <span
+                          className={`text-xs font-semibold ${
+                            p.highlighted ? 'text-emerald-200' : 'text-muted-foreground'
+                          }`}
+                        >
+                          {displayPeriod}
+                        </span>
+                      </div>
+
+                      {/* Limits Pill */}
+                      <div className="mt-2">
+                        <span
+                          className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                            p.highlighted
+                              ? 'bg-white/15 text-amber-300'
+                              : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                          }`}
+                        >
+                          {p.limitsBadge}
+                        </span>
+                      </div>
                     </div>
+
                     <p
-                      className={`mt-1.5 text-xs font-semibold ${
-                        p.highlighted ? 'text-amber-300' : 'text-primary'
+                      className={`text-xs leading-relaxed ${
+                        p.highlighted ? 'text-emerald-100/85' : 'text-muted-foreground'
                       }`}
                     >
-                      {p.saveNote}
+                      {p.desc}
                     </p>
+
+                    <ul
+                      className={`space-y-2 pt-3 border-t ${
+                        p.highlighted ? 'border-white/15' : 'border-border'
+                      }`}
+                    >
+                      {p.perks.map((perk) => (
+                        <li
+                          key={perk}
+                          className={`flex items-start gap-2 text-xs ${
+                            p.highlighted ? 'text-white/95' : 'text-foreground'
+                          }`}
+                        >
+                          <Check
+                            className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${
+                              p.highlighted ? 'text-emerald-300' : 'text-primary'
+                            }`}
+                          />
+                          <span>{perk}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      p.highlighted ? 'text-emerald-100/85' : 'text-muted-foreground'
+                  <Button
+                    asChild
+                    variant={p.highlighted ? 'secondary' : 'outline'}
+                    className={`w-full rounded-full mt-6 h-11 font-bold text-xs sm:text-sm ${
+                      p.highlighted
+                        ? 'bg-white text-[#064E3B] hover:bg-emerald-50 shadow-lg'
+                        : ''
                     }`}
                   >
-                    {p.desc}
-                  </p>
-
-                  <ul
-                    className={`space-y-2.5 pt-4 border-t ${
-                      p.highlighted ? 'border-white/15' : 'border-border'
-                    }`}
-                  >
-                    {p.perks.map((perk) => (
-                      <li
-                        key={perk}
-                        className={`flex items-start gap-2.5 text-xs sm:text-sm ${
-                          p.highlighted ? 'text-white/95' : 'text-foreground'
-                        }`}
-                      >
-                        <Check
-                          className={`h-4 w-4 shrink-0 mt-0.5 ${
-                            p.highlighted ? 'text-emerald-300' : 'text-primary'
-                          }`}
-                        />
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
+                    <Link to="/register">
+                      {p.cta}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
                 </div>
-
-                <Button
-                  asChild
-                  variant={p.highlighted ? 'secondary' : 'outline'}
-                  className={`w-full rounded-full mt-7 h-12 font-bold text-sm ${
-                    p.highlighted
-                      ? 'bg-white text-[#064E3B] hover:bg-emerald-50 shadow-lg'
-                      : ''
-                  }`}
-                >
-                  <Link to="/register">
-                    {p.cta}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <p className="text-center text-xs font-medium text-muted-foreground">

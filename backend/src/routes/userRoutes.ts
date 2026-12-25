@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
-import { Customer, User } from '../models/index.js';
+import { Business, Customer, User, getPlanLimits } from '../models/index.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { createUserSchema, updateUserSchema } from '../validators/schemas.js';
@@ -43,6 +43,24 @@ router.post(
           .select('_id')
           .lean();
         permittedCustomerIds = validCustomers.map((c) => c._id);
+      }
+
+      const biz = await Business.findById(req.user!.businessId).lean();
+      if (biz) {
+        const limits = getPlanLimits(biz.plan, biz.billingCycle);
+        if (limits.maxUsers !== null) {
+          const activeUsers = await User.countDocuments({
+            businessId: req.user!.businessId,
+            isActive: true,
+          });
+          if (activeUsers >= limits.maxUsers) {
+            throw new AppError(
+              403,
+              'PLAN_USER_LIMIT',
+              `Waxaad gaartay xadka shaqaalaha ee xirmadaada (${limits.maxUsers} user). Fadlan ku dallacsiiso xirmo ka sarreysa.`
+            );
+          }
+        }
       }
 
       const passwordHash = await hashPassword(req.body.password);

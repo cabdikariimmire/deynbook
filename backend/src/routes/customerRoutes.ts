@@ -6,6 +6,7 @@ import {
   Payment,
   Settings,
   nextReadableCode,
+  getPlanLimits,
 } from '../models/index.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
@@ -174,6 +175,21 @@ router.post(
   validateBody(createCustomerSchema),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const biz = await Business.findById(req.user!.businessId).lean();
+      if (biz) {
+        const limits = getPlanLimits(biz.plan, biz.billingCycle);
+        if (limits.maxCustomers !== null) {
+          const currentCount = await Customer.countDocuments({ businessId: req.user!.businessId });
+          if (currentCount >= limits.maxCustomers) {
+            throw new AppError(
+              403,
+              'PLAN_CUSTOMER_LIMIT',
+              `Waxaad gaartay xadka macaamiisha ee xirmadaada (${limits.maxCustomers} macmiil). Fadlan ku dallacsiiso xirmo ka sarreysa.`
+            );
+          }
+        }
+      }
+
       const customerCode = await nextReadableCode(req.user!.businessId, 'CUS');
       const customer = await Customer.create({
         businessId: req.user!.businessId,

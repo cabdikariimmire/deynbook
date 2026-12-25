@@ -409,8 +409,10 @@ router.patch(
   }
 );
 
+const PLAN_ENUM = z.enum(['FREE', 'STARTER', 'BASIC', 'BUSINESS', 'PRO_PLUS', 'PRO', 'ENTERPRISE']);
+
 const updatePlanSchema = z.object({
-  plan: z.enum(['FREE', 'PRO', 'ENTERPRISE']),
+  plan: PLAN_ENUM,
   billingCycle: z.enum(['FREE_FOREVER', 'TRIAL_1M', 'MONTHLY', 'YEARLY']),
   extendFromCurrent: z.boolean().optional().default(false),
   customDays: z.number().int().min(1).max(3650).optional(),

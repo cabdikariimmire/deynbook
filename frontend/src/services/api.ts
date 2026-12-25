@@ -400,7 +400,7 @@ export const deynbookApi = createApi({
       ApiEnvelope<any>,
       {
         id: string;
-        plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+        plan: 'FREE' | 'STARTER' | 'BASIC' | 'BUSINESS' | 'PRO_PLUS' | 'PRO' | 'ENTERPRISE';
         billingCycle: 'FREE_FOREVER' | 'TRIAL_1M' | 'MONTHLY' | 'YEARLY';
         extendFromCurrent?: boolean;
         customDays?: number;

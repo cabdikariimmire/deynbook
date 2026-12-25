@@ -3,12 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Lock, Phone } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGetSetupStatusQuery, useLoginMutation } from '@/services/api';
+import { useGetMeQuery, useGetSetupStatusQuery, useLoginMutation } from '@/services/api';
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: setupRes } = useGetSetupStatusQuery();
+  const { data: meRes } = useGetMeQuery();
   const [login, { isLoading }] = useLoginMutation();
 
   const [identifier, setIdentifier] = useState('');
@@ -20,6 +21,12 @@ export function LoginPage() {
       navigate('/setup', { replace: true });
     }
   }, [setupRes, navigate]);
+
+  useEffect(() => {
+    if (meRes?.data.user) {
+      navigate(meRes.data.user.role === 'SUPERADMIN' ? '/superadmin' : '/', { replace: true });
+    }
+  }, [meRes, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

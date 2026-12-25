@@ -11,6 +11,7 @@ import {
   IUser,
   IBusiness,
   slugifyBusinessName,
+  getPlanLimits,
 } from '../models/index.js';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
@@ -108,6 +109,7 @@ export function computeSubscriptionMeta(business: {
 
 export function serializeBusiness(business: IBusiness | any) {
   const sub = computeSubscriptionMeta(business);
+  const planLimits = getPlanLimits(business.plan ?? 'PRO', sub.billingCycle);
   return {
     id: business._id.toString(),
     name: business.name,
@@ -125,6 +127,7 @@ export function serializeBusiness(business: IBusiness | any) {
     subscriptionExpiresAt: sub.subscriptionExpiresAt,
     isSubscriptionExpired: sub.isSubscriptionExpired,
     daysRemaining: sub.daysRemaining,
+    planLimits,
     brandPrimaryColor: business.brandPrimaryColor ?? '#059669',
     brandSecondaryColor: business.brandSecondaryColor ?? '#0F172A',
     enabledModules:

@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
-import { Customer, Product, StoredGood, nextReadableCode } from '../models/index.js';
+import { Business, Customer, Product, StoredGood, nextReadableCode, getPlanLimits } from '../models/index.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { sendSuccess } from '../utils/apiResponse.js';
@@ -140,6 +140,20 @@ router.post(
           throw new AppError(404, 'CUSTOMER_NOT_FOUND', 'Customer not found.');
         }
       } else if (req.body.newCustomer) {
+        const biz = await Business.findById(businessId).lean();
+        if (biz) {
+          const limits = getPlanLimits(biz.plan, biz.billingCycle);
+          if (limits.maxCustomers !== null) {
+            const currentCount = await Customer.countDocuments({ businessId });
+            if (currentCount >= limits.maxCustomers) {
+              throw new AppError(
+                403,
+                'PLAN_CUSTOMER_LIMIT',
+                `Waxaad gaartay xadka macaamiisha ee xirmadaada (${limits.maxCustomers} macmiil). Fadlan ku dallacsiiso xirmo ka sarreysa.`
+              );
+            }
+          }
+        }
         const customerCode = await nextReadableCode(businessId, 'CUS');
         customer = await Customer.create({
           businessId,
