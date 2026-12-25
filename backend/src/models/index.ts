@@ -15,3 +15,4 @@ export * from './OtpVerification.js';
 export * from './Product.js';
 export * from './StoredGood.js';
 export * from './Expense.js';
+export * from './SiteContent.js';

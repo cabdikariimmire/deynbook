@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { PaginationBar } from '@/components/shared/StatusBadge';
+import { WebsiteCmsSection } from '@/components/shared/WebsiteCmsSection';
 import {
   useChangePasswordMutation,
   useConnectSuperadminWhatsAppMutation,
@@ -83,7 +84,7 @@ const MODULE_META: Array<{ key: string; label: string; description: string }> = 
 export function SuperadminPage({
   section = 'tenants',
 }: {
-  section?: 'tenants' | 'plans' | 'whatsapp' | 'users' | 'audit' | 'settings';
+  section?: 'tenants' | 'plans' | 'website' | 'whatsapp' | 'users' | 'audit' | 'settings';
 }) {
   // ---- Tenants State ----
   const [tenantSearch, setTenantSearch] = useState('');
@@ -1209,6 +1210,11 @@ export function SuperadminPage({
         )}
       </div>
     );
+  }
+
+  // ==================== SECTION: WEBSITE CMS ====================
+  if (section === 'website') {
+    return <WebsiteCmsSection />;
   }
 
   // ==================== SECTION: PLANS & BILLING ====================

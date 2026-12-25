@@ -24,6 +24,7 @@ import {
 import { DeynBookLogo } from '@/components/shared/DeynBookLogo';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/useTheme';
+import { useGetSiteContentQuery } from '@/services/api';
 
 const COPY = {
   so: {
@@ -413,10 +414,56 @@ const COPY = {
 export function LandingPage() {
   const { i18n } = useTranslation();
   const { theme, toggleTheme } = useTheme();
+  const { data: cmsRes } = useGetSiteContentQuery();
+  const cms = cmsRes?.data;
+
   const isSo = i18n.language !== 'en';
   const c = isSo ? COPY.so : COPY.en;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
+
+  const heroBadge = (isSo ? cms?.heroBadgeSo : cms?.heroBadgeEn) || c.badge;
+  const heroTitle1 = (isSo ? cms?.heroTitle1So : cms?.heroTitle1En) || c.heroTitle1;
+  const heroTitle2 = (isSo ? cms?.heroTitle2So : cms?.heroTitle2En) || c.heroTitle2;
+  const heroDesc = (isSo ? cms?.heroDescSo : cms?.heroDescEn) || c.heroDesc;
+  const pricingPromo = (isSo ? cms?.pricingPromoSo : cms?.pricingPromoEn) || c.pricingBadge;
+  const pricingTitle = (isSo ? cms?.pricingTitleSo : cms?.pricingTitleEn) || c.pricingTitle;
+  const pricingSub = (isSo ? cms?.pricingSubSo : cms?.pricingSubEn) || c.pricingSub;
+  const showTrialCard = cms?.showTrialCard ?? true;
+  const trialTitle =
+    (isSo ? cms?.trialTitleSo : cms?.trialTitleEn) ||
+    (isSo ? 'Tijaabo Bilaash ah — 1 Bil (30 Maalmood)' : '1-Month Free Trial (30 Days)');
+  const trialDesc =
+    (isSo ? cms?.trialDescSo : cms?.trialDescEn) ||
+    (isSo
+      ? 'Tijaabi dhammaan adeegyada DeynBook tukaankaaga gudihiisa bil dhan adigoon wax lacag ah bixin — wax kaar ah looma baahna.'
+      : 'Test DeynBook live in your shop for a full 30 days at $0 — no card or upfront payment required.');
+  const whatsappDigits = String(cms?.whatsappPhone || '').replace(/\D/g, '');
+  const whatsappSalesLink = whatsappDigits
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+        isSo
+          ? 'Asc, waxaan rabaa inaan ka waraysto nidaamka DeynBook ee tukaamada.'
+          : 'Hello, I would like to learn more about DeynBook for my shop.'
+      )}`
+    : null;
+
+  const mergedPlans = c.plans.map((fallbackPlan, idx) => {
+    const cmsPlan = cms?.plans?.[idx];
+    if (!cmsPlan) return fallbackPlan;
+    return {
+      ...fallbackPlan,
+      name: cmsPlan.name || fallbackPlan.name,
+      tagline: (isSo ? cmsPlan.taglineSo : cmsPlan.taglineEn) || fallbackPlan.tagline,
+      oldPriceMo: cmsPlan.oldPriceMo ?? fallbackPlan.oldPriceMo,
+      priceMo: cmsPlan.priceMo || fallbackPlan.priceMo,
+      oldPriceYr: cmsPlan.oldPriceYr ?? fallbackPlan.oldPriceYr,
+      priceYr: cmsPlan.priceYr || fallbackPlan.priceYr,
+      discountBadge: cmsPlan.discountBadge ?? fallbackPlan.discountBadge,
+      limitsBadge: (isSo ? cmsPlan.limitsSo : cmsPlan.limitsEn) || fallbackPlan.limitsBadge,
+      desc: (isSo ? cmsPlan.descSo : cmsPlan.descEn) || fallbackPlan.desc,
+      highlighted: typeof cmsPlan.highlighted === 'boolean' ? cmsPlan.highlighted : fallbackPlan.highlighted,
+    };
+  });
 
   const toggleLanguage = () => {
     const next = isSo ? 'en' : 'so';
@@ -483,16 +530,16 @@ export function LandingPage() {
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-900 bg-emerald-50/90 dark:bg-emerald-950/50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{c.badge}</span>
+              <span>{heroBadge}</span>
             </div>
 
             <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
-              {c.heroTitle1}{' '}
-              <span className="text-primary">{c.heroTitle2}</span>
+              {heroTitle1}{' '}
+              <span className="text-primary">{heroTitle2}</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-              {c.heroDesc}
+              {heroDesc}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
@@ -878,12 +925,12 @@ export function LandingPage() {
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">
               <Flame className="h-3.5 w-3.5" />
-              <span>{c.pricingBadge}</span>
+              <span>{pricingPromo}</span>
             </div>
             <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground">
-              {c.pricingTitle}
+              {pricingTitle}
             </h2>
-            <p className="text-sm sm:text-base text-muted-foreground">{c.pricingSub}</p>
+            <p className="text-sm sm:text-base text-muted-foreground">{pricingSub}</p>
 
             {/* Monthly / Yearly Toggle */}
             <div className="pt-2 flex justify-center">
@@ -923,8 +970,49 @@ export function LandingPage() {
             </div>
           </div>
 
+          {/* 1-Month Free Trial Spotlight Card */}
+          {showTrialCard && (
+            <div className="rounded-3xl border-2 border-dashed border-primary/40 bg-emerald-50/60 dark:bg-emerald-950/25 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="inline-flex items-center gap-2">
+                  <span className="rounded-full bg-primary px-3 py-0.5 text-[11px] font-extrabold uppercase text-white">
+                    {isSo ? 'BILAASH 30 MAALMOOD' : 'FREE 30 DAYS'}
+                  </span>
+                  <span className="font-heading text-xl sm:text-2xl font-extrabold text-primary tabular-nums">
+                    {cms?.trialPriceLabel || '$0'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {isSo ? cms?.trialPeriodSo || '/ 30 maalmood' : cms?.trialPeriodEn || '/ 30 days'}
+                  </span>
+                </div>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-foreground">
+                  {trialTitle}
+                </h3>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {trialDesc}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                <Button asChild size="lg" className="rounded-full px-6 h-11 font-bold shadow-md shadow-primary/20">
+                  <Link to="/register">
+                    {isSo ? 'Bilow Tijaabada 1 Bil Bilaash' : 'Start 1-Month Free Trial'}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                {whatsappSalesLink && (
+                  <Button asChild variant="outline" size="lg" className="rounded-full px-5 h-11 font-semibold bg-card">
+                    <a href={whatsappSalesLink} target="_blank" rel="noreferrer">
+                      <MessageSquare className="h-4 w-4 text-primary" />
+                      WhatsApp
+                    </a>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-            {c.plans.map((p) => {
+            {mergedPlans.map((p) => {
               const displayPrice = billingPeriod === 'monthly' ? p.priceMo : p.priceYr;
               const displayOldPrice = billingPeriod === 'monthly' ? p.oldPriceMo : p.oldPriceYr;
               const displayPeriod =

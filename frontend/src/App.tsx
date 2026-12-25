@@ -178,6 +178,14 @@ export default function App() {
             }
           />
           <Route
+            path="superadmin/website"
+            element={
+              <ProtectedRoute roles={['SUPERADMIN']}>
+                <SuperadminPage section="website" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="superadmin/settings"
             element={
               <ProtectedRoute roles={['SUPERADMIN']}>

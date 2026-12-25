@@ -96,6 +96,7 @@ export const deynbookApi = createApi({
     'Product',
     'StoredGood',
     'Expense',
+    'SiteContent',
   ],
   endpoints: (builder) => ({
     // Auth
@@ -530,6 +531,16 @@ export const deynbookApi = createApi({
       query: (id) => ({ url: `/expenses/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Expense', 'Report'],
     }),
+
+    // Public & Superadmin Website CMS
+    getSiteContent: builder.query<ApiEnvelope<any>, void>({
+      query: () => '/site-content',
+      providesTags: ['SiteContent'],
+    }),
+    updateSiteContent: builder.mutation<ApiEnvelope<any>, Record<string, unknown>>({
+      query: (body) => ({ url: '/site-content', method: 'PATCH', body }),
+      invalidatesTags: ['SiteContent'],
+    }),
   }),
 });
 
@@ -608,4 +619,6 @@ export const {
   useCreateExpenseMutation,
   useUpdateExpenseMutation,
   useDeleteExpenseMutation,
+  useGetSiteContentQuery,
+  useUpdateSiteContentMutation,
 } = deynbookApi;
