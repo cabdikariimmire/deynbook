@@ -5,10 +5,12 @@ import {
   Archive,
   ArrowRight,
   BookOpen,
+  CalendarDays,
   Check,
   CheckCircle2,
   ChevronDown,
   CreditCard,
+  Flame,
   Globe,
   MessageSquare,
   Moon,
@@ -17,6 +19,7 @@ import {
   Smartphone,
   Sparkles,
   Sun,
+  X,
 } from 'lucide-react';
 import { DeynBookLogo } from '@/components/shared/DeynBookLogo';
 import { Button } from '@/components/ui/button';
@@ -25,7 +28,7 @@ import { useTheme } from '@/hooks/useTheme';
 const COPY = {
   so: {
     navFeatures: 'Adeegyada',
-    navHow: 'Sida uu u shaqeeyo',
+    navCompare: 'Isbarbardhig',
     navPricing: 'Qiimaha',
     navFaq: "Su'aalaha",
     login: 'Gal Akoonka',
@@ -42,40 +45,44 @@ const COPY = {
     trust3: 'Af-Soomaali & English',
     trust4: 'Xasuusin WhatsApp 1 Gujin',
     featuresBadge: 'ADEEGYADA MUHIIMKA AH',
-    featuresTitle: 'Wax kasta oo tukaankaagu u baahan yahay hal meel',
+    featuresTitle: 'Wax kasta oo tukaankaagu u baahan yahay — qaab casri ah',
     featuresSub:
       'Waxaa loo dhisay si gaar ah hab-ganacsiga tukaamada Soomaaliyeed — fudud, degdeg ah, xogtaaduna waa ammaan.',
-    features: [
-      {
-        icon: BookOpen,
-        title: 'Deymo Alaab-Alaab ah & Rasiid Nadiif ah',
-        desc: 'Qor alaab kasta tiradeeda iyo qiimaheeda (tusaale 20kg Sokor, 3L Saliid) — nidaamku wuxuu si toos ah isugu darayaa wadarta iyo haraaga macmiilka.',
-      },
-      {
-        icon: Archive,
-        title: 'Dhigasho (Alaabta Macmiilka)',
-        desc: 'Haddii macmiilku iibsado 1 Jawaan Bariis (50kg) ama 1 Kartoon Baasto (20 Bac) oo uu dukaanka dhigto, maalin kasta inta uu qaato ka jar ilaa ay dhammaato.',
-      },
-      {
-        icon: CreditCard,
-        title: 'Lacag-bixinta & Rasiid PDF',
-        desc: 'Diiwaangeli bixinta EVC Plus, Zaad, Sahal, Caddaan, ama Bangi. Haraagu isla markiiba wuu yaraadaa, rasiid PDF ahna hal gujin ayaad u diri kartaa.',
-      },
-      {
-        icon: Receipt,
-        title: 'Kharashyada & Saafi (Net Cash)',
-        desc: 'La soco kirada, korontada, mushaharka, iyo xammaalka tukaanka. Warbixinuhu waxay kuu xisaabinayaan lacagta soo gashay iyo tan ka baxday.',
-      },
-      {
-        icon: MessageSquare,
-        title: 'Xasuusin WhatsApp oo Af-Soomaali ah',
-        desc: 'Hal gujin ugu dir macmiilka fariin xushmad leh oo Af-Soomaali ah oo sheegaysa haraaga ku harsan, bil walbana si nadiif ah u kala saar.',
-      },
-      {
-        icon: ShieldCheck,
-        title: 'Shaqaalaha & Amniga Xogta',
-        desc: 'Sii shaqaalaha akoon ay deyn iyo kharash ku qoraan iyagoon tirtiri karin xogta. Xogtaadu waxay ku kaydsan tahay cloud ammaan ah — marnaba ma lumayso.',
-      },
+    bento1Title: 'Deymo Alaab-Alaab ah & Rasiid Nadiif ah',
+    bento1Desc:
+      'Qor alaab kasta tiradeeda iyo qiimaheeda (tusaale 20kg Sokor, 3L Saliid) — nidaamku si toos ah ayuu isugu darayaa wadarta, alaabta cusubna wuu isku diiwaangelinayaa.',
+    bento2Title: 'Dhigasho (Alaabta Macmiilka)',
+    bento2Desc:
+      'Macmiilka iibsada 1 Jawaan Bariis (50kg) ama 1 Kartoon Baasto (20 Bac) oo dukaanka dhigta — maalin kasta inta uu qaato ka jar ilaa ay dhammaato.',
+    bento3Title: 'Lacag-bixinta & Rasiid PDF',
+    bento3Desc:
+      'EVC Plus, Zaad, Sahal, Caddaan, iyo Bangi. Haraagu isla markiiba wuu yaraadaa, rasiid PDF ahna hal gujin ayaad u diri kartaa.',
+    bento4Title: 'Kharashyada, Saafi (Net Cash) & Awoodda Shaqaalaha',
+    bento4Desc:
+      'Shaqaaluhu way diiwaangelin karaan deyn iyo kharash, laakiin mulkiilaha keliya ayaa wax tirtiri kara. Si toos ah u arag lacagta soo gashay iyo kharashka ka baxay.',
+    bento5Title: 'Xasuusin WhatsApp oo Af-Soomaali ah',
+    bento5Desc:
+      'Hal gujin ugu dir macmiilka fariin xushmad leh oo sheegaysa haraaga ku harsan, adigoon qoraal dheer qorin.',
+    bento6Title: 'Kala-qaybinta Bilaha (Monthly Ledger)',
+    bento6Desc:
+      'Bisha cusub mar walba kor ayay taallaa; bilihii hore ee la bixiyay hoos ayay u degaan iyadoo aan wax xog ah la tirtirin.',
+    compareBadge: 'ISBARBARDHIG',
+    compareTitle: 'Maxay tukaanleydu uga guurayaan buugga gacanta?',
+    oldTitle: 'Buugga Gacanta (Qaabkii Hore)',
+    oldItems: [
+      'Buuggu wuu lumi karaa, jeexmi karaa, ama biyo ayaa ku daadan kara',
+      'Xisaab khaldan iyo muran macaamiisha ah dhammaadka bisha',
+      'Ma ogaan kartid wadarta deynta maqan ilaa aad saacado xisaabiso',
+      'Shaqaaluhu way tirtiri karaan ama beddeli karaan bogagga',
+      'Ma jiro rasiid PDF ah ama xasuusin WhatsApp oo degdeg ah',
+    ],
+    newTitle: 'DeynBook (Qaabka Casriga ah)',
+    newItems: [
+      'Xogtaadu 100% cloud ammaan ah ayay ku kaydsan tahay — weligeed ma lumayso',
+      'Xisaab sax ah oo hal senti uusan khaldamin + rasiid alaab-alaab ah',
+      'Hal ilbiriqsi ku arag wadarta deynta, bixinta, iyo kharashyada',
+      'Awood kala soocan (Owner / Manager / Employee) + Audit Log buuxa',
+      'Rasiid PDF, Warbixin Excel, iyo xasuusin WhatsApp 1 gujin ah',
     ],
     howBadge: 'SIDA UU U SHAQEEYO',
     howTitle: 'Ku bilow wax ka yar 2 daqiiqo',
@@ -96,15 +103,21 @@ const COPY = {
         desc: 'Arag wadarta deynta maqan, lacagta la helay, kharashyada, iyo bayaanka PDF ama Excel wakhti kasta.',
       },
     ],
-    pricingBadge: 'QIIMAHA RUKUNKA',
+    pricingBadge: 'QIIMO-DHIMIS GAAR AH — 50% OFF',
     pricingTitle: 'Qiimo fudud oo tukaan kasta awoodo',
-    pricingSub: 'Ku bilow 1 bil oo tijaabo bilaash ah. Ma jiro kharash qarsoon.',
+    pricingSub:
+      'Fursad xaddidan! Qiimihii $10/bil waxaan ka dhignay $5/bil keliya — kuna bilow 1 bil oo tijaabo bilaash ah.',
+    pricingGuarantee:
+      '1 Bil Bilaash ku Tijaabi • Ku bixi EVC Plus, Zaad, ama Sahal • Xogtaadu waa 100% Ammaan',
     plans: [
       {
         name: 'Tijaabo Bilaash ah',
+        oldPrice: '',
+        discountBadge: 'BILAASH 30 MAALMOOD',
         price: '$0',
         period: '/ 30 maalmood',
-        desc: 'Tijaabi dhammaan adeegyada DeynBook tukaankaaga gudihiisa bil dhan bilaash.',
+        saveNote: 'Kharash la’aan — tijaabi tukaankaaga',
+        desc: 'Tijaabi dhammaan adeegyada DeynBook tukaankaaga gudihiisa bil dhan adigoon wax lacag ah bixin.',
         cta: 'Bilow Tijaabada Bilaashka ah',
         highlighted: false,
         perks: [
@@ -116,12 +129,15 @@ const COPY = {
       },
       {
         name: 'PRO — Bille',
+        oldPrice: '$10',
+        discountBadge: '50% QIIMO-DHIMIS',
         price: '$5',
         period: '/ bishii',
-        desc: 'Ku habboon tukaamada yaryar iyo kuwa dhexdhexaadka ah ee maalinlaha u shaqeeya.',
-        cta: 'Dooro PRO Bille',
+        saveNote: 'Hore wuxuu ahaa $10 — hadda keydi $60 sanadkii!',
+        desc: 'Xirmada ugu caansan tukaamada yaryar iyo kuwa dhexdhexaadka ah ee maalinlaha u shaqeeya.',
+        cta: 'Qaado PRO ($5/bil)',
         highlighted: true,
-        badge: 'Ugu Caansan',
+        badge: 'Ugu Caansan • 50% OFF',
         perks: [
           'Wax kasta oo ku jira Tijaabada',
           'Qaybta Kharashyada & Saafi (Net Cash)',
@@ -132,17 +148,20 @@ const COPY = {
       },
       {
         name: 'ENTERPRISE — Sanadle',
+        oldPrice: '$120',
+        discountBadge: 'KEYDI $70 (58% OFF)',
         price: '$50',
         period: '/ sanadkii',
-        desc: 'Keydi 2 bilood oo bilaash ah! Ku habboon bakhaarrada iyo tukaamada waaweyn.',
-        cta: 'Dooro Sanadle',
+        saveNote: 'Waa $4.16 keliya bishii — 2 bilood oo bilaash ah!',
+        desc: 'Ku habboon bakhaarrada iyo tukaamada waaweyn ee raba dhammaan adeegyada sanad dhan.',
+        cta: 'Qaado Sanadle ($50/sano)',
         highlighted: false,
         perks: [
           'Wax kasta oo ku jira PRO',
           'Qaybta Dhigashada (Jawaan / Kartoon)',
           'Shaqaale aan xad lahayn & Audit Logs',
           'Backup joogto ah & mudnaan sare',
-          '2 bilood oo bilaash ah (Qiimo dhimis)',
+          'Qiimo dhimis weyn — Keydi $70 sanadkii',
         ],
       },
     ],
@@ -173,7 +192,7 @@ const COPY = {
   },
   en: {
     navFeatures: 'Features',
-    navHow: 'How It Works',
+    navCompare: 'Compare',
     navPricing: 'Pricing',
     navFaq: 'FAQ',
     login: 'Sign In',
@@ -190,40 +209,44 @@ const COPY = {
     trust3: 'Somali & English UI',
     trust4: '1-Click WhatsApp Reminders',
     featuresBadge: 'CORE CAPABILITIES',
-    featuresTitle: 'Everything your shop needs in one clean app',
+    featuresTitle: 'Everything your shop needs — engineered for speed',
     featuresSub:
       'Purpose-built for real daily shop workflows — fast on mobile, accurate to the cent, and securely backed up.',
-    features: [
-      {
-        icon: BookOpen,
-        title: 'Itemized Multi-Product Debts',
-        desc: 'Record exact items, quantities, and prices (e.g. 20kg Sugar, 3L Oil) with automatic total calculation and clean receipt-style customer ledgers.',
-      },
-      {
-        icon: Archive,
-        title: 'Stored Goods (Dhigasho)',
-        desc: 'Track prepaid items customers leave at your shop (like a 50kg Rice sack or 20-pack Pasta carton) and deduct daily pickups until completed.',
-      },
-      {
-        icon: CreditCard,
-        title: 'Payments & Instant PDF Receipts',
-        desc: 'Accept EVC Plus, Zaad, Sahal, Cash, or Bank Transfer with automatic FIFO allocation and downloadable PDF receipts.',
-      },
-      {
-        icon: Receipt,
-        title: 'Shop Expenses & Net Cash',
-        desc: 'Log rent, utilities, salaries, and transport costs. Staff can record expenses while owners monitor true net cash flow.',
-      },
-      {
-        icon: MessageSquare,
-        title: 'Somali & English WhatsApp Reminders',
-        desc: 'Send polite balance reminders via WhatsApp in one tap, with monthly-grouped ledgers that keep current-month debts cleanly on top.',
-      },
-      {
-        icon: ShieldCheck,
-        title: 'Role Permissions & Cloud Safety',
-        desc: 'Owner, Manager, and Employee roles protect your financial history from unauthorized edits or deletions, backed up securely in the cloud.',
-      },
+    bento1Title: 'Itemized Multi-Product Debts & Auto-Catalog',
+    bento1Desc:
+      'Enter every item, quantity, and price (e.g. 20kg Sugar, 3L Oil) — DeynBook sums the total automatically and saves new products to your catalog.',
+    bento2Title: 'Stored Goods (Dhigasho)',
+    bento2Desc:
+      'Track prepaid sacks or cartons customers leave at your shop (50kg Rice, 20-pack Pasta) and deduct daily pickups until finished.',
+    bento3Title: 'Payments & Instant PDF Receipts',
+    bento3Desc:
+      'Accept EVC Plus, Zaad, Sahal, Cash, or Bank Transfer. Balances drop instantly with downloadable PDF receipts.',
+    bento4Title: 'Shop Expenses, Net Cash & Staff Permissions',
+    bento4Desc:
+      'Employees can record debts and daily expenses without deleting history. Owners see real Net Cash (Collections minus Expenses) in real time.',
+    bento5Title: '1-Click WhatsApp Reminders',
+    bento5Desc:
+      'Send polite Somali or English balance reminders straight to customers on WhatsApp in one tap.',
+    bento6Title: 'Monthly-Grouped Ledgers',
+    bento6Desc:
+      'The current month always stays cleanly on top while settled past months fold neatly below — zero data ever lost.',
+    compareBadge: 'WHY SWITCH',
+    compareTitle: 'Paper Notebooks vs. DeynBook',
+    oldTitle: 'Paper Debt Notebook',
+    oldItems: [
+      'Can get lost, torn, or damaged — losing thousands in owed credit',
+      'Calculation errors and disputes with customers at month-end',
+      'Impossible to know total owed without hours of manual adding',
+      'Staff can erase or alter pages without any audit trail',
+      'No instant PDF receipts or automated WhatsApp reminders',
+    ],
+    newTitle: 'DeynBook Cloud Ledger',
+    newItems: [
+      '100% encrypted cloud storage — safe even if you lose your phone',
+      'Exact cent-level integer math with itemized supermarket receipts',
+      'See total owed, collections, and expenses in 1 second',
+      'Strict Owner / Manager / Employee roles + full audit logs',
+      '1-click PDF statements, Excel reports, and WhatsApp reminders',
     ],
     howBadge: 'HOW IT WORKS',
     howTitle: 'Get started in under 2 minutes',
@@ -244,15 +267,21 @@ const COPY = {
         desc: 'Monitor outstanding balances, collections, expenses, and export PDF or Excel reports anytime.',
       },
     ],
-    pricingBadge: 'SIMPLE PRICING',
-    pricingTitle: 'Affordable plans built for every shop',
-    pricingSub: 'Start with a full 1-month free trial. No hidden fees.',
+    pricingBadge: 'LIMITED LAUNCH OFFER — 50% OFF',
+    pricingTitle: 'Unbeatable pricing built for every shop',
+    pricingSub:
+      'Was $10/month — now 50% OFF at just $5/month! Start with a full 1-month free trial first.',
+    pricingGuarantee:
+      '30-Day Free Trial • Pay via EVC Plus, Zaad, or Sahal • 100% Cloud-Protected Data',
     plans: [
       {
         name: '1-Month Free Trial',
+        oldPrice: '',
+        discountBadge: 'FREE FOR 30 DAYS',
         price: '$0',
         period: '/ 30 days',
-        desc: 'Test every feature inside your real shop for a full month at zero cost.',
+        saveNote: 'Zero risk — test everything live in your shop',
+        desc: 'Try every core feature inside your real shop for a full month with zero obligation.',
         cta: 'Start Free Trial',
         highlighted: false,
         perks: [
@@ -264,33 +293,39 @@ const COPY = {
       },
       {
         name: 'PRO — Monthly',
+        oldPrice: '$10',
+        discountBadge: '50% OFF LAUNCH DEAL',
         price: '$5',
         period: '/ month',
-        desc: 'Ideal for active retail shops and small businesses managing daily credit.',
-        cta: 'Choose Monthly PRO',
+        saveNote: 'Was $10/mo — save $60 every year!',
+        desc: 'Our #1 choice for active retail shops and small businesses managing daily credit.',
+        cta: 'Claim 50% OFF ($5/mo)',
         highlighted: true,
-        badge: 'Most Popular',
+        badge: 'Most Popular • 50% OFF',
         perks: [
           'Everything in Free Trial',
           'Expenses tracking & Net Cash reports',
           'Full PDF & Excel financial exports',
           'Staff accounts (Manager & Employee)',
-          'Direct WhatsApp support',
+          'Direct WhatsApp priority support',
         ],
       },
       {
         name: 'ENTERPRISE — Yearly',
+        oldPrice: '$120',
+        discountBadge: 'SAVE $70 (58% OFF)',
         price: '$50',
         period: '/ year',
-        desc: 'Save 2 months free! Built for wholesalers and high-volume markets.',
-        cta: 'Choose Yearly Plan',
+        saveNote: 'Only $4.16/month — includes 2 months FREE!',
+        desc: 'Best value for wholesalers and high-volume markets that want every module all year.',
+        cta: 'Claim Yearly Deal ($50/yr)',
         highlighted: false,
         perks: [
           'Everything in PRO',
           'Stored Goods (Dhigasho) module',
           'Unlimited staff & full audit logs',
           'Priority backups & support',
-          '2 months free included',
+          'Biggest savings — Save $70/year',
         ],
       },
     ],
@@ -347,8 +382,8 @@ export function LandingPage() {
             <a href="#features" className="hover:text-foreground transition-colors">
               {c.navFeatures}
             </a>
-            <a href="#how-it-works" className="hover:text-foreground transition-colors">
-              {c.navHow}
+            <a href="#compare" className="hover:text-foreground transition-colors">
+              {c.navCompare}
             </a>
             <a href="#pricing" className="hover:text-foreground transition-colors">
               {c.navPricing}
@@ -430,7 +465,6 @@ export function LandingPage() {
           {/* Right Live App Preview Mockup */}
           <div className="lg:col-span-6 flex justify-center">
             <div className="relative w-full max-w-[380px] rounded-[32px] border-[6px] border-slate-900 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 shadow-[0_30px_80px_-20px_rgba(5,150,105,0.28)] overflow-hidden">
-              {/* Mockup Top Bar */}
               <div className="flex items-center justify-between bg-white dark:bg-slate-900 border-b border-border px-4 py-3">
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xs">
@@ -443,9 +477,7 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Mockup Body */}
               <div className="p-4 space-y-3">
-                {/* 3 KPI Cards */}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-white dark:bg-slate-800 border border-border border-t-[3px] border-t-amber-500 p-2.5">
                     <p className="text-[10px] text-muted-foreground font-medium">
@@ -469,7 +501,6 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Itemized Receipt Preview */}
                 <div className="rounded-2xl bg-white dark:bg-slate-800 border border-border p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
@@ -494,7 +525,6 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Dhigasho Preview */}
                 <div className="rounded-2xl bg-white dark:bg-slate-800 border border-border p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold flex items-center gap-1.5">
@@ -515,47 +545,257 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* REDESIGNED BENTO FEATURES SECTION */}
       <section id="features" className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-border">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
               {c.featuresBadge}
             </span>
-            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground">
+            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
               {c.featuresTitle}
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">{c.featuresSub}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {c.features.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div
-                  key={f.title}
-                  className="rounded-2xl border border-border bg-card p-6 space-y-3 hover:border-primary/40 hover:shadow-elevated transition-all"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-heading text-base font-bold text-foreground">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+          {/* Bento Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Card 1: Large Itemized Debt Showcase (7 cols) */}
+            <div className="lg:col-span-7 rounded-3xl border border-border bg-gradient-to-br from-white to-emerald-50/40 dark:from-slate-900 dark:to-emerald-950/20 p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-primary/40 transition-all">
+              <div className="space-y-2.5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <BookOpen className="h-5 w-5" />
                 </div>
-              );
-            })}
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-foreground">
+                  {c.bento1Title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.bento1Desc}</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-card p-3.5 shadow-sm space-y-2">
+                <div className="flex items-center justify-between text-xs pb-1.5 border-b border-border">
+                  <span className="font-mono font-bold text-foreground">DBT-000108</span>
+                  <span className="font-bold text-amber-600 tabular-nums">+$26.50</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2 flex justify-between">
+                    <span>12kg Bariis</span>
+                    <strong className="tabular-nums">$12.00</strong>
+                  </div>
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2 flex justify-between">
+                    <span>3L Saliid</span>
+                    <strong className="tabular-nums">$5.50</strong>
+                  </div>
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2 flex justify-between">
+                    <span>10kg Sokor</span>
+                    <strong className="tabular-nums">$9.00</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Stored Goods / Dhigasho (5 cols) */}
+            <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-primary/40 transition-all">
+              <div className="space-y-2.5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <Archive className="h-5 w-5" />
+                </div>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-foreground">
+                  {c.bento2Title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.bento2Desc}</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-secondary/35 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-foreground">Baasto • 1 Kartoon</span>
+                  <span className="rounded-full bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                    14 / 20 Bac
+                  </span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                  <div className="h-full w-[70%] rounded-full bg-emerald-500" />
+                </div>
+                <div className="flex justify-between text-[11px] text-muted-foreground">
+                  <span>{isSo ? 'Maanta laga jaray: -2 Bac' : 'Taken today: -2 Packs'}</span>
+                  <span className="font-semibold text-foreground">70%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3: Payments & Mobile Money (5 cols) */}
+            <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-primary/40 transition-all">
+              <div className="space-y-2.5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <CreditCard className="h-5 w-5" />
+                </div>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-foreground">
+                  {c.bento3Title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.bento3Desc}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {['EVC Plus', 'Zaad', 'Sahal', 'Cash', 'Bank Transfer', 'PDF Receipt'].map((m) => (
+                  <span
+                    key={m}
+                    className="rounded-xl border border-border bg-secondary/50 px-3 py-1.5 text-xs font-semibold text-foreground"
+                  >
+                    {m}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Card 4: Dark High-Contrast Net Cash & Staff Security (7 cols) */}
+            <div className="lg:col-span-7 rounded-3xl bg-[#0F172A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+                    <Receipt className="h-5 w-5" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Owner • Manager • Employee
+                  </span>
+                </div>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-white">
+                  {c.bento4Title}
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{c.bento4Desc}</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                  <p className="text-[10px] text-slate-400 uppercase font-semibold">
+                    {isSo ? 'La Helay' : 'Collected'}
+                  </p>
+                  <p className="mt-1 font-heading text-base sm:text-lg font-bold tabular-nums text-emerald-400">
+                    $1,240
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                  <p className="text-[10px] text-slate-400 uppercase font-semibold">
+                    {isSo ? 'Kharash' : 'Expenses'}
+                  </p>
+                  <p className="mt-1 font-heading text-base sm:text-lg font-bold tabular-nums text-red-400">
+                    -$310
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-3">
+                  <p className="text-[10px] text-emerald-200 uppercase font-semibold">
+                    {isSo ? 'Saafi (Net)' : 'Net Cash'}
+                  </p>
+                  <p className="mt-1 font-heading text-base sm:text-lg font-bold tabular-nums text-white">
+                    $930
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 5: WhatsApp Somali Reminder Bubble (6 cols) */}
+            <div className="lg:col-span-6 rounded-3xl border border-border bg-card p-6 flex flex-col justify-between gap-4 hover:border-primary/40 transition-all">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+                  <MessageSquare className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-heading text-base font-bold text-foreground">{c.bento5Title}</h3>
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{c.bento5Desc}</p>
+                </div>
+              </div>
+              <div className="rounded-2xl rounded-tl-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900 p-3.5 text-xs text-emerald-950 dark:text-emerald-100 leading-relaxed">
+                &ldquo;Asc Maxamed, waxaan ku xasuusineynaa in lacagta deynta kugu harsan ay tahay{' '}
+                <strong>$45.00</strong>. Fadlan nagu soo hagaaji marka aad awooddo. Mahadsanid.&rdquo;
+              </div>
+            </div>
+
+            {/* Card 6: Monthly-Grouped Ledger (6 cols) */}
+            <div className="lg:col-span-6 rounded-3xl border border-border bg-card p-6 flex flex-col justify-between gap-4 hover:border-primary/40 transition-all">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
+                  <CalendarDays className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-heading text-base font-bold text-foreground">{c.bento6Title}</h3>
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{c.bento6Desc}</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between rounded-xl bg-primary/10 border border-primary/25 px-3.5 py-2 font-semibold">
+                  <span>December 2026</span>
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] text-white">
+                    {isSo ? 'Bishan' : 'Active'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-3.5 py-2 text-muted-foreground">
+                  <span>November 2026</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                    ✓ {isSo ? 'La bixiyay' : 'Settled'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-          <div className="text-center max-w-xl mx-auto space-y-2.5">
+      {/* BEFORE VS AFTER COMPARISON SECTION */}
+      <section id="compare" className="py-16 sm:py-24">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+              {c.compareBadge}
+            </span>
+            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground">
+              {c.compareTitle}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Old Way */}
+            <div className="rounded-3xl border border-red-200/80 dark:border-red-950 bg-red-50/40 dark:bg-red-950/15 p-6 sm:p-7 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950 text-destructive">
+                  <X className="h-4 w-4" />
+                </span>
+                <h3 className="font-heading text-lg font-bold text-foreground">{c.oldTitle}</h3>
+              </div>
+              <ul className="space-y-3 text-sm text-muted-foreground">
+                {c.oldItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <X className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* DeynBook Way */}
+            <div className="rounded-3xl border-2 border-primary/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 sm:p-7 space-y-4 shadow-lg shadow-primary/10">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-white">
+                  <Check className="h-4 w-4" />
+                </span>
+                <h3 className="font-heading text-lg font-bold text-foreground">{c.newTitle}</h3>
+              </div>
+              <ul className="space-y-3 text-sm text-foreground font-medium">
+                {c.newItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS — 3 STEPS */}
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-xl mx-auto space-y-2">
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
               {c.howBadge}
             </span>
-            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground">
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground">
               {c.howTitle}
             </h2>
           </div>
@@ -564,9 +804,9 @@ export function LandingPage() {
             {c.steps.map((s) => (
               <div
                 key={s.num}
-                className="relative rounded-2xl border border-border bg-card p-6 space-y-3"
+                className="rounded-3xl border border-border bg-card p-6 space-y-3 hover:border-primary/40 transition-colors"
               >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 font-heading text-sm font-extrabold text-primary">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-white font-heading text-sm font-extrabold shadow-sm">
                   {s.num}
                 </span>
                 <h3 className="font-heading text-lg font-bold text-foreground">{s.title}</h3>
@@ -577,50 +817,117 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing Section */}
+      {/* HIGH-CONVERTING PRICING SECTION WITH 50% DISCOUNT */}
       <section id="pricing" className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-border">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
-              {c.pricingBadge}
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">
+              <Flame className="h-3.5 w-3.5" />
+              <span>{c.pricingBadge}</span>
+            </div>
             <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-foreground">
               {c.pricingTitle}
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">{c.pricingSub}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {c.plans.map((p) => (
               <div
                 key={p.name}
-                className={`relative rounded-2xl p-6 flex flex-col justify-between border transition-all ${
+                className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all ${
                   p.highlighted
-                    ? 'border-primary bg-card shadow-[0_20px_50px_-15px_rgba(5,150,105,0.25)] ring-2 ring-primary/20'
-                    : 'border-border bg-card'
+                    ? 'bg-gradient-to-b from-[#042F2E] via-[#064E3B] to-[#065F46] text-white shadow-[0_28px_70px_-15px_rgba(5,150,105,0.45)] ring-2 ring-emerald-400/50 lg:-translate-y-2'
+                    : 'border border-border bg-card'
                 }`}
               >
                 {p.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-950 shadow-md whitespace-nowrap">
                     {p.badge}
                   </span>
                 )}
 
                 <div className="space-y-4">
-                  <div>
-                    <h3 className="font-heading text-lg font-bold text-foreground">{p.name}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-heading text-4xl font-extrabold tabular-nums text-foreground">
-                      {p.price}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3
+                      className={`font-heading text-lg font-bold ${
+                        p.highlighted ? 'text-white' : 'text-foreground'
+                      }`}
+                    >
+                      {p.name}
+                    </h3>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${
+                        p.highlighted
+                          ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                          : 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900'
+                      }`}
+                    >
+                      {p.discountBadge}
                     </span>
-                    <span className="text-xs font-medium text-muted-foreground">{p.period}</span>
                   </div>
-                  <ul className="space-y-2.5 pt-2 border-t border-border">
+
+                  {/* Price + Strikethrough Old Price */}
+                  <div>
+                    <div className="flex items-baseline gap-2.5">
+                      {p.oldPrice && (
+                        <span
+                          className={`font-heading text-2xl font-bold line-through tabular-nums ${
+                            p.highlighted ? 'text-emerald-200/60' : 'text-muted-foreground/60'
+                          }`}
+                        >
+                          {p.oldPrice}
+                        </span>
+                      )}
+                      <span
+                        className={`font-heading text-5xl font-extrabold tabular-nums tracking-tight ${
+                          p.highlighted ? 'text-white' : 'text-foreground'
+                        }`}
+                      >
+                        {p.price}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold ${
+                          p.highlighted ? 'text-emerald-200' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {p.period}
+                      </span>
+                    </div>
+                    <p
+                      className={`mt-1.5 text-xs font-semibold ${
+                        p.highlighted ? 'text-amber-300' : 'text-primary'
+                      }`}
+                    >
+                      {p.saveNote}
+                    </p>
+                  </div>
+
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      p.highlighted ? 'text-emerald-100/85' : 'text-muted-foreground'
+                    }`}
+                  >
+                    {p.desc}
+                  </p>
+
+                  <ul
+                    className={`space-y-2.5 pt-4 border-t ${
+                      p.highlighted ? 'border-white/15' : 'border-border'
+                    }`}
+                  >
                     {p.perks.map((perk) => (
-                      <li key={perk} className="flex items-start gap-2 text-xs sm:text-sm text-foreground">
-                        <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <li
+                        key={perk}
+                        className={`flex items-start gap-2.5 text-xs sm:text-sm ${
+                          p.highlighted ? 'text-white/95' : 'text-foreground'
+                        }`}
+                      >
+                        <Check
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            p.highlighted ? 'text-emerald-300' : 'text-primary'
+                          }`}
+                        />
                         <span>{perk}</span>
                       </li>
                     ))}
@@ -629,14 +936,25 @@ export function LandingPage() {
 
                 <Button
                   asChild
-                  variant={p.highlighted ? 'default' : 'outline'}
-                  className="w-full rounded-full mt-6 h-11 font-semibold"
+                  variant={p.highlighted ? 'secondary' : 'outline'}
+                  className={`w-full rounded-full mt-7 h-12 font-bold text-sm ${
+                    p.highlighted
+                      ? 'bg-white text-[#064E3B] hover:bg-emerald-50 shadow-lg'
+                      : ''
+                  }`}
                 >
-                  <Link to="/register">{p.cta}</Link>
+                  <Link to="/register">
+                    {p.cta}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </Button>
               </div>
             ))}
           </div>
+
+          <p className="text-center text-xs font-medium text-muted-foreground">
+            {c.pricingGuarantee}
+          </p>
         </div>
       </section>
 
