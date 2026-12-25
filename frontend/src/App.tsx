@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AppLayout } from '@/layouts/AppLayout';
+import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { SetupPage } from '@/pages/SetupPage';
@@ -35,6 +36,7 @@ function ProtectedRoute({
   children: React.ReactNode;
   roles?: UserRole[];
 }) {
+  const location = useLocation();
   const { data, isLoading, isError, refetch } = useGetMeQuery();
 
   useEffect(() => {
@@ -57,6 +59,9 @@ function ProtectedRoute({
   }
 
   if (isError || !data?.data.user) {
+    if (location.pathname === '/') {
+      return <LandingPage />;
+    }
     return <Navigate to="/login" replace />;
   }
 
@@ -72,6 +77,7 @@ export default function App() {
     <BrowserRouter>
       <Toaster position="top-right" richColors closeButton />
       <Routes>
+        <Route path="/welcome" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/setup" element={<SetupPage />} />
