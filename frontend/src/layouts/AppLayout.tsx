@@ -71,7 +71,6 @@ const SUPERADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/superadmin', labelKey: 'Businesses & Tenants', icon: Building2 },
       { to: '/superadmin/plans', labelKey: 'Plans & Billing', icon: CreditCard },
-      { to: '/superadmin/website', labelKey: 'Website CMS', icon: Globe },
       { to: '/superadmin/whatsapp', labelKey: 'WhatsApp QR Gateway', icon: QrCode },
       { to: '/superadmin/users', labelKey: 'Platform Users', icon: Users },
       { to: '/superadmin/audit-logs', labelKey: 'Audit Logs', icon: Activity },
@@ -121,7 +120,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/profile': 'nav.profile',
   '/superadmin': 'Businesses & Tenants',
   '/superadmin/plans': 'Plans & Billing',
-  '/superadmin/website': 'Website CMS',
   '/superadmin/whatsapp': 'WhatsApp QR Gateway',
   '/superadmin/users': 'Platform Users',
   '/superadmin/audit-logs': 'Audit Logs',
